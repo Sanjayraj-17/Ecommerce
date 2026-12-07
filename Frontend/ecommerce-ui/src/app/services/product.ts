@@ -1,0 +1,56 @@
+
+import { Injectable } from '@angular/core';
+import { HttpClient } from '@angular/common/http';
+import { Observable } from 'rxjs';
+
+export interface Product {
+  productId?: number;
+  productName: string;
+  description: string;
+  price: number;
+  stockQuantity: number;
+  imageUrl?: string;
+  isActive: boolean;
+  createdAt?: string;
+}
+
+@Injectable({
+  providedIn: 'root'
+})
+export class ProductService {
+
+  private apiUrl = 'http://localhost:5126/api/Products';
+
+  constructor(private http: HttpClient) { }
+
+  // Get all products
+  getProducts(): Observable<Product[]> {
+    return this.http.get<Product[]>(this.apiUrl);
+  }
+
+  // Get product by ID
+  getProductById(id: number): Observable<Product> {
+    return this.http.get<Product>(`${this.apiUrl}/${id}`);
+  }
+
+  // Add product
+  addProduct(product: Product): Observable<string> {
+    return this.http.post(this.apiUrl, product, {
+      responseType: 'text'
+    });
+  }
+
+  // Update product
+  updateProduct(id: number, product: Product): Observable<string> {
+    return this.http.put(`${this.apiUrl}/${id}`, product, {
+      responseType: 'text'
+    });
+  }
+
+  // Delete product
+  deleteProduct(id: number): Observable<string> {
+    return this.http.delete(`${this.apiUrl}/${id}`, {
+      responseType: 'text'
+    });
+  }
+}

@@ -1,5 +1,25 @@
+
 <section class="page">
   <h1>Our Products</h1>
-  <p>Welcome to the ShopEase products page.</p>
-  <p>Products will be displayed here soon.</p>
+  <p>Explore our available products.</p>
+
+  @if (loading()) {
+    <p role="status">Loading products...</p>
+  } @else if (errorMessage()) {
+    <p role="alert">{{ errorMessage() }}</p>
+    <button type="button" (click)="loadProducts()">Retry</button>
+  } @else if (products().length === 0) {
+    <p>No products available.</p>
+  } @else {
+    <div class="product-list">
+      @for (product of products(); track product.productId) {
+        <div class="product-card">
+          <h3>{{ product.productName }}</h3>
+          <p>{{ product.description }}</p>
+          <h4>₹{{ product.price }}</h4>
+          <p>Stock: {{ product.stockQuantity }}</p>
+        </div>
+      }
+    </div>
+  }
 </section>

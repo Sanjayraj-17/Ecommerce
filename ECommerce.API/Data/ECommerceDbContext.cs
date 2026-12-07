@@ -16,6 +16,8 @@ public class ECommerceDbContext : DbContext
 
     public DbSet<User> Users { get; set; }
 
+    public DbSet<Product> Products { get; set; }
+
     protected override void OnModelCreating(ModelBuilder modelBuilder)
     {
         base.OnModelCreating(modelBuilder);
@@ -63,6 +65,32 @@ public class ECommerceDbContext : DbContext
                   .WithMany(r => r.Users)
                   .HasForeignKey(u => u.RoleId)
                   .IsRequired();
+        });
+
+        // Products table configuration
+        modelBuilder.Entity<Product>(entity =>
+        {
+            entity.HasKey(p => p.ProductId);
+
+            entity.Property(p => p.ProductName)
+                  .HasMaxLength(150)
+                  .IsRequired();
+
+            entity.Property(p => p.Description)
+                  .HasMaxLength(500);
+
+            entity.Property(p => p.Price)
+                  .HasColumnType("decimal(18,2)")
+                  .IsRequired();
+
+            entity.Property(p => p.StockQuantity)
+                  .IsRequired();
+
+            entity.Property(p => p.IsActive)
+                  .HasDefaultValue(true);
+
+            entity.Property(p => p.CreatedAt)
+                  .HasDefaultValueSql("SYSDATETIME()");
         });
     }
 }
