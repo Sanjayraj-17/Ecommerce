@@ -1,10 +1,82 @@
+
 <section class="page">
-  <h1>Our Categories</h1>
-  <p>Explore different product categories.</p>
-  <ul>
-    <li>Electronics</li>
-    <li>Fashion</li>
-    <li>Home Appliances</li>
-    <li>Accessories</li>
-  </ul>
+  <h1>Category Management</h1>
+  <p>Manage your product categories.</p>
+
+  <!-- Add / Update Category Form -->
+  <div class="category-form">
+    <h2>
+      {{ editingCategoryId() !== null ? 'Update Category' : 'Add New Category' }}
+    </h2>
+
+    <form (ngSubmit)="addCategory()">
+      <input type="text"
+             placeholder="Category name"
+             [value]="categoryName()"
+             (input)="categoryName.set($any($event.target).value)"
+             required />
+
+      <input type="text"
+             placeholder="Description"
+             [value]="description()"
+             (input)="description.set($any($event.target).value)" />
+
+      <button type="submit" [disabled]="loading()">
+        {{ editingCategoryId() !== null ? 'Update Category' : 'Add Category' }}
+      </button>
+
+      @if (editingCategoryId() !== null) {
+      <button type="button" (click)="resetForm()">
+        Cancel
+      </button>
+      }
+    </form>
+  </div>
+
+  <!-- Error Message -->
+  @if (errorMessage()) {
+  <p class="error">{{ errorMessage() }}</p>
+  }
+
+  <!-- Success Message -->
+  @if (successMessage()) {
+  <p class="success">{{ successMessage() }}</p>
+  }
+
+  <!-- Existing Categories -->
+  <div class="category-list">
+    <h2>Existing Categories</h2>
+
+    @if (loading()) {
+    <p>Loading categories...</p>
+    } @else {
+    @if (categories().length > 0) {
+    <ul>
+      @for (category of categories(); track category.categoryId) {
+      <li>
+        <div>
+          <h3>{{ category.categoryName }}</h3>
+          <p>{{ category.description || 'No description' }}</p>
+        </div>
+
+        <div class="actions">
+          <button type="button"
+                  (click)="editCategory(category)">
+            Edit
+          </button>
+
+          <button type="button"
+                  class="delete-btn"
+                  (click)="deleteCategory(category.categoryId!)">
+            Delete
+          </button>
+        </div>
+      </li>
+      }
+    </ul>
+    } @else {
+    <p>No categories found.</p>
+    }
+    }
+  </div>
 </section>

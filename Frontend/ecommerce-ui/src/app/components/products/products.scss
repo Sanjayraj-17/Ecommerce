@@ -1,18 +1,247 @@
+
+/* Main Page */
 .page {
   max-width: 1200px;
-  margin: 0 auto;
-  padding: 60px 30px;
+  margin: 40px auto;
+  padding: 25px;
+  font-family: Arial, sans-serif;
+  color: #1e293b;
+}
+
+/* Page Header */
+.page-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 35px;
+  gap: 20px;
+}
+
+.eyebrow {
+  display: inline-block;
+  color: #2563eb;
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 2px;
+  margin-bottom: 10px;
+}
+
+.page-header h1 {
+  font-size: 34px;
+  font-weight: 750;
+  letter-spacing: -1px;
+  color: #0f172a;
+  margin: 0 0 10px;
+}
+
+.page-header p {
+  color: #64748b;
+  font-size: 15px;
+  margin: 0;
+}
+
+/* Product Count */
+.product-count {
+  min-width: 85px;
+  padding: 14px 20px;
+  background: #eff6ff;
+  border: 1px solid #dbeafe;
+  border-radius: 12px;
   text-align: center;
 }
 
-h1 {
-  color: #1e3a8a;
-  font-size: 32px;
-  margin-bottom: 15px;
+  .product-count span {
+    display: block;
+    color: #2563eb;
+    font-size: 25px;
+    font-weight: 700;
+  }
+
+  .product-count small {
+    color: #64748b;
+    font-size: 12px;
+  }
+
+/* Product Grid */
+.product-list {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 24px;
 }
 
-p {
+/* Product Card */
+.product-card {
+  background: #ffffff;
+  border: 1px solid #e2e8f0;
+  border-radius: 16px;
+  overflow: hidden;
+  transition: transform 0.25s ease, box-shadow 0.25s ease;
+}
+
+  .product-card:hover {
+    transform: translateY(-5px);
+    box-shadow: 0 12px 28px rgba(15, 23, 42, 0.09);
+  }
+
+/* Product Visual */
+.product-image {
+  height: 190px;
+  background: linear-gradient(135deg, #eff6ff, #e0e7ff);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  position: relative;
+}
+
+.product-icon {
+  font-size: 65px;
+  transition: transform 0.25s ease;
+}
+
+.product-card:hover .product-icon {
+  transform: scale(1.12);
+}
+
+/* Stock Badge */
+.stock-badge {
+  position: absolute;
+  top: 14px;
+  right: 14px;
+  padding: 6px 11px;
+  border-radius: 20px;
+  font-size: 11px;
+  font-weight: 700;
+}
+
+  .stock-badge.available {
+    color: #15803d;
+    background: #dcfce7;
+  }
+
+  .stock-badge.unavailable {
+    color: #b91c1c;
+    background: #fee2e2;
+  }
+
+/* Product Information */
+.product-info {
+  padding: 20px;
+}
+
+  .product-info h3 {
+    color: #0f172a;
+    font-size: 19px;
+    font-weight: 700;
+    margin: 0 0 9px;
+  }
+
+.product-description {
+  min-height: 38px;
+  color: #64748b;
+  font-size: 13px;
+  line-height: 1.6;
+  margin: 0 0 22px;
+}
+
+/* Price and Stock */
+.product-footer {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding-top: 17px;
+  border-top: 1px solid #e2e8f0;
+}
+
+.price-label,
+.stock-label {
+  display: block;
+  color: #94a3b8;
+  font-size: 11px;
+  margin-bottom: 6px;
+}
+
+.price-section h4 {
+  color: #2563eb;
+  font-size: 23px;
+  font-weight: 750;
+  margin: 0;
+}
+
+.stock-section {
+  text-align: right;
+}
+
+  .stock-section p {
+    color: #334155;
+    font-size: 13px;
+    font-weight: 600;
+    margin: 0;
+  }
+
+/* Loading, Error and Empty States */
+.status-message {
+  padding: 35px;
+  text-align: center;
+  background: #f8fafc;
+  border: 1px solid #e2e8f0;
+  border-radius: 14px;
   color: #475569;
-  font-size: 17px;
-  line-height: 1.7;
+}
+
+  .status-message.error {
+    background: #fef2f2;
+    border-color: #fecaca;
+    color: #b91c1c;
+  }
+
+  .status-message.empty {
+    background: #f8fafc;
+  }
+
+  .status-message button {
+    padding: 10px 18px;
+    background: #2563eb;
+    color: #ffffff;
+    border: none;
+    border-radius: 8px;
+    cursor: pointer;
+  }
+
+    .status-message button:hover {
+      background: #1d4ed8;
+    }
+
+/* Responsive Design */
+@media (max-width: 900px) {
+  .product-list {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 600px) {
+  .page {
+    padding: 16px;
+    margin: 20px auto;
+  }
+
+  .page-header {
+    align-items: flex-start;
+  }
+
+    .page-header h1 {
+      font-size: 27px;
+    }
+
+  .product-count {
+    min-width: 60px;
+    padding: 10px;
+  }
+
+  .product-list {
+    grid-template-columns: 1fr;
+  }
+
+  .product-image {
+    height: 170px;
+  }
 }

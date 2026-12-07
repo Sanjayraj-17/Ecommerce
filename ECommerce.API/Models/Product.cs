@@ -1,3 +1,4 @@
+
 namespace ECommerce.API.Models;
 
 public class Product
@@ -17,4 +18,10 @@ public class Product
     public bool IsActive { get; set; } = true;
 
     public DateTime CreatedAt { get; set; }
+
+    // Foreign key
+    public int? CategoryId { get; set; }
+
+    // Navigation property
+    public Category? Category { get; set; }
 }

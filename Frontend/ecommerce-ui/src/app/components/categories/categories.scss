@@ -1,17 +1,232 @@
+
+/* Main page */
 .page {
-  padding: 40px;
-  text-align: center;
+  max-width: 1100px;
+  margin: 40px auto;
+  padding: 30px;
+  font-family: Arial, sans-serif;
+  color: #1e293b;
 }
 
-h1 {
-  color: #1e3a8a;
+  /* Page heading */
+  .page > h1 {
+    font-size: 32px;
+    font-weight: 700;
+    color: #0f172a;
+    margin-bottom: 8px;
+    letter-spacing: -0.8px;
+  }
+
+  .page > p {
+    color: #64748b;
+    font-size: 15px;
+    margin-bottom: 30px;
+  }
+
+/* Form and category list sections */
+.category-form,
+.category-list {
+  background: #ffffff;
+  padding: 28px;
+  margin-bottom: 28px;
+  border: 1px solid #e2e8f0;
+  border-radius: 14px;
+  box-shadow: 0 4px 15px rgba(15, 23, 42, 0.04);
 }
 
-ul {
+  .category-form h2,
+  .category-list h2 {
+    font-size: 21px;
+    font-weight: 650;
+    color: #0f172a;
+    margin: 0 0 22px;
+  }
+
+  /* Form */
+  .category-form form {
+    display: flex;
+    flex-direction: column;
+    gap: 15px;
+  }
+
+  .category-form input {
+    width: 100%;
+    box-sizing: border-box;
+    padding: 14px 16px;
+    border: 1px solid #cbd5e1;
+    border-radius: 9px;
+    outline: none;
+    font-size: 14px;
+    color: #1e293b;
+    background: #f8fafc;
+    transition: border-color 0.2s, box-shadow 0.2s;
+  }
+
+    .category-form input:focus {
+      border-color: #2563eb;
+      background: #ffffff;
+      box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.12);
+    }
+
+    .category-form input::placeholder {
+      color: #94a3b8;
+    }
+
+/* Buttons */
+button {
+  border: none;
+  border-radius: 8px;
+  padding: 11px 18px;
+  font-size: 14px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background 0.2s, transform 0.2s;
+}
+
+  button:disabled {
+    opacity: 0.6;
+    cursor: not-allowed;
+  }
+
+.category-form button[type="submit"] {
+  align-self: flex-start;
+  background: #2563eb;
+  color: #ffffff;
+}
+
+  .category-form button[type="submit"]:hover:not(:disabled) {
+    background: #1d4ed8;
+    transform: translateY(-1px);
+  }
+
+.category-form button[type="button"] {
+  align-self: flex-start;
+  background: #e2e8f0;
+  color: #334155;
+}
+
+  .category-form button[type="button"]:hover {
+    background: #cbd5e1;
+  }
+
+/* Success and error messages */
+.success,
+.error {
+  padding: 13px 16px;
+  border-radius: 8px;
+  font-size: 14px;
+  margin-bottom: 20px;
+}
+
+.success {
+  color: #166534;
+  background: #dcfce7;
+  border: 1px solid #bbf7d0;
+}
+
+.error {
+  color: #b91c1c;
+  background: #fee2e2;
+  border: 1px solid #fecaca;
+}
+
+/* Category list */
+.category-list ul {
   list-style: none;
   padding: 0;
+  margin: 0;
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 18px;
 }
 
-li {
-  padding: 10px;
+.category-list li {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 15px;
+  padding: 20px;
+  border: 1px solid #e2e8f0;
+  border-radius: 11px;
+  background: #f8fafc;
+  transition: border-color 0.2s, box-shadow 0.2s;
+}
+
+  .category-list li:hover {
+    border-color: #93c5fd;
+    box-shadow: 0 4px 12px rgba(37, 99, 235, 0.08);
+  }
+
+  .category-list li h3 {
+    font-size: 17px;
+    font-weight: 650;
+    color: #1e293b;
+    margin: 0 0 7px;
+    text-transform: capitalize;
+  }
+
+  .category-list li p {
+    color: #64748b;
+    font-size: 13px;
+    line-height: 1.5;
+    margin: 0;
+  }
+
+/* Edit and Delete actions */
+.actions {
+  display: flex;
+  gap: 8px;
+  flex-shrink: 0;
+}
+
+  .actions button {
+    padding: 9px 13px;
+  }
+
+    .actions button:first-child {
+      background: #dbeafe;
+      color: #1d4ed8;
+    }
+
+      .actions button:first-child:hover {
+        background: #bfdbfe;
+      }
+
+  .actions .delete-btn {
+    background: #fee2e2;
+    color: #b91c1c;
+  }
+
+    .actions .delete-btn:hover {
+      background: #fecaca;
+    }
+
+/* Responsive layout */
+@media (max-width: 700px) {
+  .page {
+    margin: 20px auto;
+    padding: 16px;
+  }
+
+    .page > h1 {
+      font-size: 26px;
+    }
+
+  .category-form,
+  .category-list {
+    padding: 20px;
+  }
+
+    .category-list ul {
+      grid-template-columns: 1fr;
+    }
+
+    .category-list li {
+      align-items: flex-start;
+      flex-direction: column;
+    }
+
+  .actions {
+    width: 100%;
+  }
 }

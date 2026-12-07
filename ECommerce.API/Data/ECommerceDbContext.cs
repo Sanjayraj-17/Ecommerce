@@ -18,6 +18,8 @@ public class ECommerceDbContext : DbContext
 
     public DbSet<Product> Products { get; set; }
 
+    public DbSet<Category> Categories { get; set; }
+
     protected override void OnModelCreating(ModelBuilder modelBuilder)
     {
         base.OnModelCreating(modelBuilder);
@@ -67,6 +69,22 @@ public class ECommerceDbContext : DbContext
                   .IsRequired();
         });
 
+        // Categories table configuration
+        modelBuilder.Entity<Category>(entity =>
+        {
+            entity.HasKey(c => c.CategoryId);
+
+            entity.Property(c => c.CategoryName)
+                  .HasMaxLength(100)
+                  .IsRequired();
+
+            entity.Property(c => c.Description)
+                  .HasMaxLength(500);
+
+            entity.HasIndex(c => c.CategoryName)
+                  .IsUnique();
+        });
+
         // Products table configuration
         modelBuilder.Entity<Product>(entity =>
         {
@@ -91,6 +109,13 @@ public class ECommerceDbContext : DbContext
 
             entity.Property(p => p.CreatedAt)
                   .HasDefaultValueSql("SYSDATETIME()");
+
+            // One Category can have many Products
+            entity.HasOne(p => p.Category)
+                  .WithMany(c => c.Products)
+                  .HasForeignKey(p => p.CategoryId)
+                  .IsRequired(false)
+                  .OnDelete(DeleteBehavior.SetNull);
         });
     }
 }

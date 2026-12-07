@@ -1,11 +1,13 @@
+
 import { Component, OnInit, OnDestroy } from '@angular/core';
 import { FormsModule } from '@angular/forms';
+import { RouterLink } from '@angular/router';
 import { CategoryCard } from '../category-card/category-card';
 
 @Component({
   selector: 'app-home',
   standalone: true,
-  imports: [FormsModule, CategoryCard],
+  imports: [FormsModule, CategoryCard, RouterLink],
   templateUrl: './home.html',
   styleUrl: './home.scss'
 })

@@ -1,25 +1,93 @@
 
 <section class="page">
-  <h1>Our Products</h1>
-  <p>Explore our available products.</p>
 
-  @if (loading()) {
-    <p role="status">Loading products...</p>
-  } @else if (errorMessage()) {
-    <p role="alert">{{ errorMessage() }}</p>
-    <button type="button" (click)="loadProducts()">Retry</button>
-  } @else if (products().length === 0) {
-    <p>No products available.</p>
-  } @else {
-    <div class="product-list">
-      @for (product of products(); track product.productId) {
-        <div class="product-card">
-          <h3>{{ product.productName }}</h3>
-          <p>{{ product.description }}</p>
-          <h4>₹{{ product.price }}</h4>
-          <p>Stock: {{ product.stockQuantity }}</p>
-        </div>
-      }
+  <!-- Page Header -->
+  <div class="page-header">
+    <div>
+      <span class="eyebrow">SHOP WITH US</span>
+      <h1>Our Products</h1>
+      <p>Explore our available products and find something you love.</p>
     </div>
+
+    <div class="product-count">
+      <span>{{ products().length }}</span>
+      <small>Products</small>
+    </div>
+  </div>
+
+  <!-- Loading State -->
+  @if (loading()) {
+  <div class="status-message" role="status">
+    <p>Loading products...</p>
+  </div>
   }
+
+  <!-- Error State -->
+  @else if (errorMessage()) {
+  <div class="status-message error" role="alert">
+    <p>{{ errorMessage() }}</p>
+    <button type="button" (click)="loadProducts()">
+      Try Again
+    </button>
+  </div>
+  }
+
+  <!-- Empty State -->
+  @else if (products().length === 0) {
+  <div class="status-message empty">
+    <h2>No Products Available</h2>
+    <p>New products will appear here soon.</p>
+  </div>
+  }
+
+  <!-- Product Grid -->
+  @else {
+  <div class="product-list">
+
+    @for (product of products(); track product.productId) {
+    <article class="product-card">
+
+      <!-- Product Visual -->
+      <div class="product-image">
+        <span class="product-icon">🛍️</span>
+
+        @if (product.stockQuantity > 0) {
+        <span class="stock-badge available">
+          In Stock
+        </span>
+        } @else {
+        <span class="stock-badge unavailable">
+          Out of Stock
+        </span>
+        }
+      </div>
+
+      <!-- Product Information -->
+      <div class="product-info">
+
+        <h3>{{ product.productName }}</h3>
+
+        <p class="product-description">
+          {{ product.description }}
+        </p>
+
+        <div class="product-footer">
+          <div class="price-section">
+            <span class="price-label">Price</span>
+            <h4>₹{{ product.price }}</h4>
+          </div>
+
+          <div class="stock-section">
+            <span class="stock-label">Available</span>
+            <p>{{ product.stockQuantity }} units</p>
+          </div>
+        </div>
+
+      </div>
+    </article>
+    }
+
+  </div>
+  }
+
 </section>

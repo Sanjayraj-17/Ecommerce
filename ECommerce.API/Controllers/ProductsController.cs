@@ -1,3 +1,4 @@
+
 using ECommerce.API.Models;
 using ECommerce.API.Services.Interfaces;
 using Microsoft.AspNetCore.Mvc;
@@ -42,7 +43,8 @@ public class ProductsController : ControllerBase
         var result = await _productService.AddAsync(product);
 
         if (!result)
-            return BadRequest("Invalid product details.");
+            return BadRequest(
+                "Invalid product details or category does not exist.");
 
         return Ok("Product created successfully.");
     }
@@ -54,7 +56,8 @@ public class ProductsController : ControllerBase
         var result = await _productService.UpdateAsync(id, product);
 
         if (!result)
-            return BadRequest("Product not found or invalid product details.");
+            return BadRequest(
+                "Product not found, invalid product details, or category does not exist.");
 
         return Ok("Product updated successfully.");
     }

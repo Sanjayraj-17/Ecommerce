@@ -1,45 +1,68 @@
-<!-- DATA BINDING SECTION -->
-
+<!-- HERO SECTION -->
 <section class="hero">
 
-  <!-- 1. Interpolation -->
-  <h1>Welcome to {{ storeName }}</h1>
+  <div class="hero-content">
 
-  <p>Discover amazing products at the best prices.</p>
+    <span class="hero-label">WELCOME TO YOUR SHOPPING DESTINATION</span>
 
-  <!-- 2. Property Binding -->
-  <button type="button"
-          [disabled]="isDisabled">
-    Shop Now
-  </button>
+    <h1>
+      Discover Products<br>
+      You'll Love.
+    </h1>
 
-  <!-- 3. Event Binding -->
-  <button type="button"
-          (click)="showMessage()">
-    Show Welcome Message
-  </button>
+    <p>
+      Welcome to {{ storeName }}. Discover amazing products
+      at the best prices and enjoy a better shopping experience.
+    </p>
 
-  <p class="message">{{ message }}</p>
+    <div class="hero-actions">
+      <button type="button"
+              class="primary-btn"
+              [disabled]="isDisabled">
+        Shop Now
+      </button>
 
-  <!-- 4. Two-Way Binding -->
-  <div class="user-input">
+      <button type="button"
+              class="secondary-btn"
+              (click)="showMessage()">
+        Show Welcome Message
+      </button>
+    </div>
 
-    <h2>Welcome, {{ userName || 'Guest' }}</h2>
+    <p class="message">{{ message }}</p>
 
-    <input type="text"
-           [(ngModel)]="userName"
-           placeholder="Enter your name">
+    <!-- User Input -->
+    <div class="user-input">
+      <h2>
+        Welcome, <span>{{ userName || 'Guest' }}</span>
+      </h2>
 
+      <input type="text"
+             [(ngModel)]="userName"
+             placeholder="Enter your name" />
+    </div>
+
+  </div>
+
+  <div class="hero-decoration">
+    <div class="decoration-circle">
+      <span>🛍️</span>
+    </div>
+    <div class="floating-card card-one">✨ Great Deals</div>
+    <div class="floating-card card-two">🚚 Easy Shopping</div>
   </div>
 
 </section>
 
 
 <!-- CATEGORY SECTION -->
-
 <section class="categories">
 
-  <h2>Shop by Category</h2>
+  <div class="section-heading">
+    <span class="section-label">EXPLORE OUR COLLECTION</span>
+    <h2>Shop by Category</h2>
+    <p>Find exactly what you are looking for.</p>
+  </div>
 
   <div class="category-list">
 
@@ -61,19 +84,52 @@
 
   </div>
 
-  <p class="selected-category">
-    Selected Category: {{ selectedCategory || 'None' }}
-  </p>
+  <div class="selected-category">
+    Selected Category:
+    <strong>{{ selectedCategory || 'None' }}</strong>
+  </div>
 
 </section>
 
 
 <!-- FEATURED PRODUCTS SECTION -->
-
 <section class="featured">
 
-  <h2>Featured Products</h2>
+  <div class="section-heading">
+    <span class="section-label">HANDPICKED FOR YOU</span>
+    <h2>Featured Products</h2>
+    <p>
+      Explore our latest products and discover something special.
+    </p>
+  </div>
 
-  <p>Explore our latest products. Stay tuned!</p>
+  <div class="featured-content">
+    <div class="featured-icon">🛒</div>
+
+    <h3>Something Great Is Waiting</h3>
+
+    <p>
+      Explore our product collection and find your next favourite item.
+    </p>
+
+    <a routerLink="/products" class="explore-btn">
+      Explore Products →
+    </a>
+  </div>
+
+</section>
+
+
+<!-- BOTTOM PROMOTIONAL SECTION -->
+<section class="bottom-banner">
+
+  <div>
+    <h2>Ready to Start Shopping?</h2>
+    <p>Discover your favourite products with ShopEase.</p>
+  </div>
+
+  <a routerLink="/products" class="banner-btn">
+    Browse Products
+  </a>
 
 </section>
