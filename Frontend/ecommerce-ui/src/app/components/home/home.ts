@@ -1,0 +1,38 @@
+import { Component, OnInit, OnDestroy } from '@angular/core';
+import { FormsModule } from '@angular/forms';
+import { CategoryCard } from '../category-card/category-card';
+
+@Component({
+  selector: 'app-home',
+  standalone: true,
+  imports: [FormsModule, CategoryCard],
+  templateUrl: './home.html',
+  styleUrl: './home.scss'
+})
+export class Home implements OnInit, OnDestroy {
+
+  storeName: string = 'ShopEase';
+  isDisabled: boolean = false;
+  message: string = '';
+  userName: string = '';
+  selectedCategory: string = '';
+
+  // Runs when the component initializes
+  ngOnInit(): void {
+    console.log('Home component initialized');
+    console.log('Welcome to ShopEase!');
+  }
+
+  // Runs when the component is destroyed
+  ngOnDestroy(): void {
+    console.log('Home component destroyed');
+  }
+
+  showMessage(): void {
+    this.message = 'Welcome to ShopEase! Happy Shopping.';
+  }
+
+  onCategorySelected(category: string): void {
+    this.selectedCategory = category;
+  }
+}

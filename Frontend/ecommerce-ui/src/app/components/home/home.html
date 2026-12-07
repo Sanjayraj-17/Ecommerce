@@ -1,0 +1,79 @@
+<!-- DATA BINDING SECTION -->
+
+<section class="hero">
+
+  <!-- 1. Interpolation -->
+  <h1>Welcome to {{ storeName }}</h1>
+
+  <p>Discover amazing products at the best prices.</p>
+
+  <!-- 2. Property Binding -->
+  <button type="button"
+          [disabled]="isDisabled">
+    Shop Now
+  </button>
+
+  <!-- 3. Event Binding -->
+  <button type="button"
+          (click)="showMessage()">
+    Show Welcome Message
+  </button>
+
+  <p class="message">{{ message }}</p>
+
+  <!-- 4. Two-Way Binding -->
+  <div class="user-input">
+
+    <h2>Welcome, {{ userName || 'Guest' }}</h2>
+
+    <input type="text"
+           [(ngModel)]="userName"
+           placeholder="Enter your name">
+
+  </div>
+
+</section>
+
+
+<!-- CATEGORY SECTION -->
+
+<section class="categories">
+
+  <h2>Shop by Category</h2>
+
+  <div class="category-list">
+
+    <app-category-card [categoryName]="'Electronics'"
+                       (categorySelected)="onCategorySelected($event)">
+    </app-category-card>
+
+    <app-category-card [categoryName]="'Fashion'"
+                       (categorySelected)="onCategorySelected($event)">
+    </app-category-card>
+
+    <app-category-card [categoryName]="'Home Appliances'"
+                       (categorySelected)="onCategorySelected($event)">
+    </app-category-card>
+
+    <app-category-card [categoryName]="'Accessories'"
+                       (categorySelected)="onCategorySelected($event)">
+    </app-category-card>
+
+  </div>
+
+  <p class="selected-category">
+    Selected Category: {{ selectedCategory || 'None' }}
+  </p>
+
+</section>
+
+
+<!-- FEATURED PRODUCTS SECTION -->
+
+<section class="featured">
+
+  <h2>Featured Products</h2>
+
+  <p>Explore our latest products. Stay tuned!</p>
+
+</section>

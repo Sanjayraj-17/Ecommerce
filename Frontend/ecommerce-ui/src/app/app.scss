@@ -1,0 +1,19 @@
+main {
+  padding: 48px 40px;
+  text-align: center;
+}
+
+h1 {
+  margin-bottom: 12px;
+  color: #222222;
+}
+
+p {
+  color: #555555;
+}
+
+@media (max-width: 600px) {
+  main {
+    padding: 36px 20px;
+  }
+}
