@@ -2,6 +2,7 @@
 using ECommerce.API.Models;
 using ECommerce.API.Services.Interfaces;
 using Microsoft.AspNetCore.Mvc;
+using Microsoft.AspNetCore.Authorization;
 
 namespace ECommerce.API.Controllers;
 
@@ -37,6 +38,7 @@ public class ProductsController : ControllerBase
     }
 
     // POST: api/Products
+    [Authorize(Roles = "Admin")]
     [HttpPost]
     public async Task<IActionResult> Create(Product product)
     {
@@ -50,6 +52,7 @@ public class ProductsController : ControllerBase
     }
 
     // PUT: api/Products/1
+    [Authorize(Roles = "Admin")]
     [HttpPut("{id}")]
     public async Task<IActionResult> Update(int id, Product product)
     {
@@ -63,6 +66,7 @@ public class ProductsController : ControllerBase
     }
 
     // DELETE: api/Products/1
+    [Authorize(Roles = "Admin")]
     [HttpDelete("{id}")]
     public async Task<IActionResult> Delete(int id)
     {

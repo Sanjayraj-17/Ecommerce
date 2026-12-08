@@ -26,4 +26,11 @@ public class RoleRepository : IRoleRepository
         await _context.Roles.AddAsync(role);
         await _context.SaveChangesAsync();
     }
+    // Find a role using its name
+    public async Task<Role?> GetByNameAsync(string roleName)
+    {
+        return await _context.Roles
+            .FirstOrDefaultAsync(r =>
+                r.RoleName.ToLower() == roleName.ToLower());
+    }
 }
