@@ -1,0 +1,102 @@
+
+<div class="register-container">
+
+  <div class="register-card">
+
+    <h2>Create Account</h2>
+    <p>Join ShopEase and start shopping!</p>
+
+    @if (errorMessage) {
+    <div class="error-message">
+      {{ errorMessage }}
+    </div>
+    }
+
+    @if (successMessage) {
+    <div class="success-message">
+      {{ successMessage }}
+    </div>
+    }
+
+    <form [formGroup]="registerForm" (ngSubmit)="onSubmit()">
+
+      <!-- Full Name -->
+      <div class="form-group">
+        <label>Full Name</label>
+
+        <input type="text"
+               formControlName="fullName"
+               placeholder="Enter your full name" />
+
+        @if (registerForm.get('fullName')?.touched &&
+        registerForm.get('fullName')?.hasError('required')) {
+        <small>Full name is required.</small>
+        }
+
+        @if (registerForm.get('fullName')?.touched &&
+        registerForm.get('fullName')?.hasError('minlength')) {
+        <small>Name must contain at least 3 characters.</small>
+        }
+
+        @if (registerForm.get('fullName')?.touched &&
+        registerForm.get('fullName')?.hasError('maxlength')) {
+        <small>Name cannot exceed 100 characters.</small>
+        }
+      </div>
+
+      <!-- Email -->
+      <div class="form-group">
+        <label>Email Address</label>
+
+        <input type="email"
+               formControlName="email"
+               placeholder="Enter your email" />
+
+        @if (registerForm.get('email')?.touched &&
+        registerForm.get('email')?.hasError('required')) {
+        <small>Email is required.</small>
+        }
+
+        @if (registerForm.get('email')?.touched &&
+        registerForm.get('email')?.hasError('email')) {
+        <small>Enter a valid email address.</small>
+        }
+      </div>
+
+      <!-- Password -->
+      <div class="form-group">
+        <label>Password</label>
+
+        <input type="password"
+               formControlName="password"
+               placeholder="Create a password" />
+
+        @if (registerForm.get('password')?.touched &&
+        registerForm.get('password')?.hasError('required')) {
+        <small>Password is required.</small>
+        }
+
+        @if (registerForm.get('password')?.touched &&
+        registerForm.get('password')?.hasError('minlength')) {
+        <small>Password must contain at least 8 characters.</small>
+        }
+      </div>
+
+      <button type="submit" [disabled]="isLoading">
+        @if (isLoading) {
+        Creating Account...
+        } @else {
+        Create Account
+        }
+      </button>
+
+    </form>
+
+    <p class="login-link">
+      Already have an account?
+      <a routerLink="/login">Login</a>
+    </p>
+
+  </div>
+
+</div>

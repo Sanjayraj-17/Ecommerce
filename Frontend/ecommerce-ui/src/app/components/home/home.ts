@@ -1,7 +1,8 @@
 
-import { Component, OnInit, OnDestroy } from '@angular/core';
+import { Component, inject, OnInit, OnDestroy } from '@angular/core';
+import { toSignal } from '@angular/core/rxjs-interop';
 import { FormsModule } from '@angular/forms';
-import { RouterLink } from '@angular/router';
+import { ActivatedRoute, RouterLink } from '@angular/router';
 import { CategoryCard } from '../category-card/category-card';
 
 @Component({
@@ -12,6 +13,10 @@ import { CategoryCard } from '../category-card/category-card';
   styleUrl: './home.scss'
 })
 export class Home implements OnInit, OnDestroy {
+  private readonly activatedRoute = inject(ActivatedRoute);
+  readonly routeData = toSignal(this.activatedRoute.data, {
+    initialValue: this.activatedRoute.snapshot.data,
+  });
 
   storeName: string = 'ShopEase';
   isDisabled: boolean = false;

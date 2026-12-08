@@ -9,8 +9,19 @@
     <button type="button">Search</button>
   </div>
 
+
   <div class="header-actions">
-    <button type="button">Login</button>
+
+    @if (isLoggedIn) {
+    <button type="button" (click)="logout()">
+      Logout
+    </button>
+    } @else {
+    <button type="button" routerLink="/login">
+      Login
+    </button>
+    }
+
     <button type="button">🛒 Cart (0)</button>
+
   </div>
-</header>

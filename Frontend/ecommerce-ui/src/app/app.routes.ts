@@ -1,20 +1,60 @@
+
 import { Routes } from '@angular/router';
 
 import { Home } from './components/home/home';
 import { Products } from './components/products/products';
 import { Categories } from './components/categories/categories';
+import { Login } from './components/login/login';
+import { Register } from './components/register/register';
+
+import { authGuard } from './guards/auth-guard';
+import { roleGuard } from './guards/role-guard';
 
 export const routes: Routes = [
+
   {
     path: '',
     component: Home
   },
+
   {
     path: 'products',
     component: Products
   },
+
   {
     path: 'categories',
-    component: Categories
+    component: Categories,
+    canActivate: [authGuard]
+  },
+
+  {
+    path: 'admin',
+    component: Home,
+    canActivate: [roleGuard],
+    data: { role: 'Admin' }
+  },
+
+  {
+    path: 'customer',
+    component: Home,
+    canActivate: [roleGuard],
+    data: { role: 'Customer' }
+  },
+
+  {
+    path: 'login',
+    component: Login
+  },
+
+  {
+    path: 'register',
+    component: Register
+  },
+
+  {
+    path: '**',
+    redirectTo: ''
   }
+
 ];
