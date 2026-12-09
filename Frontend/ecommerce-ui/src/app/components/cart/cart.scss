@@ -1,0 +1,143 @@
+
+.cart-container {
+  max-width: 1100px;
+  margin: 40px auto;
+  padding: 20px;
+}
+
+h1 {
+  font-size: 32px;
+  margin-bottom: 30px;
+  color: #222;
+}
+
+.loading,
+.empty-cart {
+  text-align: center;
+  padding: 50px 20px;
+  color: #666;
+}
+
+.error {
+  padding: 15px;
+  background: #fee2e2;
+  color: #b91c1c;
+  border-radius: 8px;
+}
+
+.cart-item {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 24px;
+  margin-bottom: 16px;
+  border: 1px solid #e5e7eb;
+  border-radius: 12px;
+  background: #fff;
+}
+
+.product-details h3 {
+  font-size: 20px;
+  margin-bottom: 12px;
+  color: #222;
+}
+
+.product-details p {
+  margin: 6px 0;
+  color: #555;
+}
+
+/* Quantity Controls */
+.quantity-controls {
+  display: flex;
+  align-items: center;
+  gap: 15px;
+  margin: 15px 0;
+}
+
+  .quantity-controls button {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 36px;
+    height: 36px;
+    min-width: 36px;
+    border: 1px solid #9ca3af;
+    border-radius: 6px;
+    background: #f3f4f6;
+    color: #111827;
+    cursor: pointer;
+    font-size: 20px;
+    font-weight: 700;
+    visibility: visible;
+  }
+
+    .quantity-controls button:hover:not(:disabled) {
+      background: #dbeafe;
+      border-color: #2563eb;
+    }
+
+    .quantity-controls button:disabled {
+      opacity: 0.4;
+      cursor: not-allowed;
+    }
+
+  .quantity-controls span {
+    font-weight: 600;
+    min-width: 20px;
+    text-align: center;
+    color: #111827;
+  }
+
+/* Remove Button */
+.remove-btn {
+  display: inline-block;
+  visibility: visible;
+  margin-top: 10px;
+  padding: 9px 16px;
+  border: none;
+  border-radius: 6px;
+  background: #fee2e2;
+  color: #b91c1c;
+  cursor: pointer;
+  font-weight: 600;
+}
+
+  .remove-btn:hover {
+    background: #fecaca;
+  }
+
+/* Cart Summary */
+.cart-summary {
+  max-width: 350px;
+  margin: 30px 0 0 auto;
+  padding: 24px;
+  border-radius: 12px;
+  background: #f8fafc;
+  border: 1px solid #e5e7eb;
+}
+
+  .cart-summary h2 {
+    margin-bottom: 20px;
+  }
+
+  .cart-summary h3 {
+    margin-top: 15px;
+    color: #15803d;
+    font-size: 23px;
+  }
+
+@media (max-width: 600px) {
+  .cart-container {
+    margin: 20px auto;
+    padding: 12px;
+  }
+
+  .cart-item {
+    padding: 16px;
+  }
+
+  .cart-summary {
+    max-width: 100%;
+  }
+}

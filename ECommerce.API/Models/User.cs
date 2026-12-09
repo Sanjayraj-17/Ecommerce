@@ -19,4 +19,5 @@ public class User
 
     // Foreign key relationship
     public Role? Role { get; set; }
+    public Cart? Cart { get; set; }
 }

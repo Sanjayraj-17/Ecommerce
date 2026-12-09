@@ -72,6 +72,7 @@
         </p>
 
         <div class="product-footer">
+
           <div class="price-section">
             <span class="price-label">Price</span>
             <h4>₹{{ product.price }}</h4>
@@ -81,9 +82,19 @@
             <span class="stock-label">Available</span>
             <p>{{ product.stockQuantity }} units</p>
           </div>
+
         </div>
 
+        <!-- Add to Cart Button -->
+        <button class="add-to-cart-btn"
+                type="button"
+                (click)="addToCart(product)"
+                [disabled]="product.stockQuantity <= 0">
+          {{ product.stockQuantity > 0 ? 'Add to Cart' : 'Out of Stock' }}
+        </button>
+
       </div>
+
     </article>
     }
 

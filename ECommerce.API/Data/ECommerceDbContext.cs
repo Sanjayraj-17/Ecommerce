@@ -20,6 +20,10 @@ public class ECommerceDbContext : DbContext
 
     public DbSet<Category> Categories { get; set; }
 
+    public DbSet<Cart> Carts { get; set; }
+
+    public DbSet<CartItem> CartItems { get; set; }
+
     protected override void OnModelCreating(ModelBuilder modelBuilder)
     {
         base.OnModelCreating(modelBuilder);
@@ -117,5 +121,46 @@ public class ECommerceDbContext : DbContext
                   .IsRequired(false)
                   .OnDelete(DeleteBehavior.SetNull);
         });
+        // Carts table configuration
+        modelBuilder.Entity<Cart>(entity =>
+        {
+            entity.HasKey(c => c.CartId);
+
+            entity.Property(c => c.CreatedAt)
+                  .HasDefaultValueSql("SYSDATETIME()");
+
+            // One User has one Cart
+            entity.HasOne(c => c.User)
+                  .WithOne(u => u.Cart)
+                  .HasForeignKey<Cart>(c => c.UserId)
+                  .IsRequired()
+                  .OnDelete(DeleteBehavior.Cascade);
+        });
+
+        // CartItems table configuration
+        modelBuilder.Entity<CartItem>(entity =>
+        {
+            entity.HasKey(ci => ci.CartItemId);
+
+            entity.Property(ci => ci.Quantity)
+                  .IsRequired();
+
+            // One Cart can have many CartItems
+            entity.HasOne(ci => ci.Cart)
+                  .WithMany(c => c.CartItems)
+                  .HasForeignKey(ci => ci.CartId)
+                  .OnDelete(DeleteBehavior.Cascade);
+
+            // One Product can appear in many CartItems
+            entity.HasOne(ci => ci.Product)
+                  .WithMany(p => p.CartItems)
+                  .HasForeignKey(ci => ci.ProductId)
+                  .OnDelete(DeleteBehavior.Restrict);
+
+            // Prevent duplicate products in the same cart
+            entity.HasIndex(ci => new { ci.CartId, ci.ProductId })
+                  .IsUnique();
+        });
+
     }
 }

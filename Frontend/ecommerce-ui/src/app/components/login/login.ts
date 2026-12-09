@@ -6,7 +6,7 @@ import {
   Validators,
   ReactiveFormsModule
 } from '@angular/forms';
-import { Router, RouterLink } from '@angular/router';
+import { Router, RouterLink, ActivatedRoute } from '@angular/router';
 import { Auth } from '../../services/auth';
 
 @Component({
@@ -26,7 +26,8 @@ export class Login {
   constructor(
     private fb: FormBuilder,
     private auth: Auth,
-    private router: Router
+    private router: Router,
+    private route: ActivatedRoute
   ) {
 
     this.loginForm = this.fb.group({
@@ -53,8 +54,12 @@ export class Login {
         this.isLoading = false;
         this.successMessage = `Welcome ${response.fullName}!`;
 
-        // Redirect to home after successful login
-        this.router.navigate(['/']);
+        // Get the originally requested page
+        const returnUrl =
+          this.route.snapshot.queryParams['returnUrl'];
+
+        // Redirect to requested page or Home
+        this.router.navigateByUrl(returnUrl || '/');
       },
 
       error: (error) => {

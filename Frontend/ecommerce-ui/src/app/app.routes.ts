@@ -6,6 +6,7 @@ import { Products } from './components/products/products';
 import { Categories } from './components/categories/categories';
 import { Login } from './components/login/login';
 import { Register } from './components/register/register';
+import { CartComponent } from './components/cart/cart';
 
 import { authGuard } from './guards/auth-guard';
 import { roleGuard } from './guards/role-guard';
@@ -52,6 +53,13 @@ export const routes: Routes = [
     component: Register
   },
 
+  {
+    path: 'cart',
+    component: CartComponent,
+    canActivate: [authGuard]
+  },
+
+  // Always keep wildcard route last
   {
     path: '**',
     redirectTo: ''
