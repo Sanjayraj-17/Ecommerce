@@ -57,16 +57,28 @@
       </button>
 
     </div>
+
   </div>
   }
 
   <div class="cart-summary">
+
     <h2>Cart Summary</h2>
+
     <p>Total Items: {{ cart.totalItems }}</p>
+
     <h3>Total Amount: ₹{{ cart.totalAmount }}</h3>
+
+    <button type="button"
+            class="checkout-btn"
+            routerLink="/checkout">
+      Proceed to Checkout
+    </button>
+
   </div>
 
   }
+
   }
 
 </div>

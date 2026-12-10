@@ -1,5 +1,6 @@
 
 <header class="main-header">
+
   <div class="logo">
     <h2>Shop<span>Ease</span></h2>
   </div>
@@ -9,17 +10,24 @@
     <button type="button">Search</button>
   </div>
 
-
   <div class="header-actions">
 
     @if (isLoggedIn) {
+
+    <button type="button" routerLink="/orders">
+      My Orders
+    </button>
+
     <button type="button" (click)="logout()">
       Logout
     </button>
+
     } @else {
+
     <button type="button" routerLink="/login">
       Login
     </button>
+
     }
 
     <button type="button" routerLink="/cart">
@@ -27,3 +35,5 @@
     </button>
 
   </div>
+
+</header>

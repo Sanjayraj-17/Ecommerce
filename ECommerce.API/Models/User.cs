@@ -1,5 +1,4 @@
-﻿
-namespace ECommerce.API.Models;
+﻿namespace ECommerce.API.Models;
 
 public class User
 {
@@ -19,5 +18,9 @@ public class User
 
     // Foreign key relationship
     public Role? Role { get; set; }
+
     public Cart? Cart { get; set; }
+
+    // One user can have many orders
+    public ICollection<Order> Orders { get; set; } = new List<Order>();
 }

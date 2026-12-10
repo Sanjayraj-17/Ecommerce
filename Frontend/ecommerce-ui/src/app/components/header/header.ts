@@ -1,5 +1,11 @@
 
-import { Component, OnInit, OnDestroy } from '@angular/core';
+import {
+  Component,
+  OnInit,
+  OnDestroy,
+  ChangeDetectorRef
+} from '@angular/core';
+
 import { Router, RouterLink } from '@angular/router';
 import { Subscription } from 'rxjs';
 import { Auth } from '../../services/auth';
@@ -21,19 +27,24 @@ export class Header implements OnInit, OnDestroy {
   constructor(
     private auth: Auth,
     private router: Router,
-    private cartService: CartService
+    private cartService: CartService,
+    private cdr: ChangeDetectorRef
   ) { }
 
   ngOnInit(): void {
-    if (this.isLoggedIn) {
-      this.loadCartCount();
-    }
 
     this.cartSubscription = this.cartService.cartCount$.subscribe(
       count => {
         this.cartCount = count;
+
+        // Notify Angular to refresh the header
+        this.cdr.markForCheck();
       }
     );
+
+    if (this.isLoggedIn) {
+      this.loadCartCount();
+    }
   }
 
   get isLoggedIn(): boolean {

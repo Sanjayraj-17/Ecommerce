@@ -24,6 +24,12 @@ public class ECommerceDbContext : DbContext
 
     public DbSet<CartItem> CartItems { get; set; }
 
+    public DbSet<Order> Orders { get; set; }
+
+    public DbSet<OrderItem> OrderItems { get; set; }
+
+    public DbSet<Payment> Payments { get; set; }
+
     protected override void OnModelCreating(ModelBuilder modelBuilder)
     {
         base.OnModelCreating(modelBuilder);
@@ -121,6 +127,7 @@ public class ECommerceDbContext : DbContext
                   .IsRequired(false)
                   .OnDelete(DeleteBehavior.SetNull);
         });
+
         // Carts table configuration
         modelBuilder.Entity<Cart>(entity =>
         {
@@ -162,5 +169,86 @@ public class ECommerceDbContext : DbContext
                   .IsUnique();
         });
 
+        // Orders table configuration
+        modelBuilder.Entity<Order>(entity =>
+        {
+            entity.HasKey(o => o.OrderId);
+
+            entity.Property(o => o.TotalAmount)
+                  .HasColumnType("decimal(18,2)")
+                  .IsRequired();
+
+            entity.Property(o => o.OrderStatus)
+                  .HasMaxLength(50)
+                  .IsRequired();
+
+            entity.Property(o => o.ShippingAddress)
+                  .HasMaxLength(500)
+                  .IsRequired();
+
+            entity.Property(o => o.OrderDate)
+                  .HasDefaultValueSql("SYSDATETIME()");
+
+            // One User can have many Orders
+            entity.HasOne(o => o.User)
+                  .WithMany(u => u.Orders)
+                  .HasForeignKey(o => o.UserId)
+                  .OnDelete(DeleteBehavior.Restrict);
+        });
+
+        // OrderItems table configuration
+        modelBuilder.Entity<OrderItem>(entity =>
+        {
+            entity.HasKey(oi => oi.OrderItemId);
+
+            entity.Property(oi => oi.Quantity)
+                  .IsRequired();
+
+            entity.Property(oi => oi.UnitPrice)
+                  .HasColumnType("decimal(18,2)")
+                  .IsRequired();
+
+            // One Order can have many OrderItems
+            entity.HasOne(oi => oi.Order)
+                  .WithMany(o => o.OrderItems)
+                  .HasForeignKey(oi => oi.OrderId)
+                  .OnDelete(DeleteBehavior.Cascade);
+
+            // One Product can appear in many OrderItems
+            entity.HasOne(oi => oi.Product)
+                  .WithMany()
+                  .HasForeignKey(oi => oi.ProductId)
+                  .OnDelete(DeleteBehavior.Restrict);
+        });
+
+        // Payments table configuration
+        modelBuilder.Entity<Payment>(entity =>
+        {
+            entity.HasKey(p => p.PaymentId);
+
+            entity.Property(p => p.PaymentMethod)
+                  .HasMaxLength(50)
+                  .IsRequired();
+
+            entity.Property(p => p.Amount)
+                  .HasColumnType("decimal(18,2)")
+                  .IsRequired();
+
+            entity.Property(p => p.PaymentStatus)
+                  .HasMaxLength(50)
+                  .IsRequired();
+
+            entity.Property(p => p.TransactionReference)
+                  .HasMaxLength(150);
+
+            entity.Property(p => p.CreatedAt)
+                  .HasDefaultValueSql("SYSDATETIME()");
+
+            // One Order has one Payment
+            entity.HasOne(p => p.Order)
+                  .WithOne(o => o.Payment)
+                  .HasForeignKey<Payment>(p => p.OrderId)
+                  .OnDelete(DeleteBehavior.Cascade);
+        });
     }
 }

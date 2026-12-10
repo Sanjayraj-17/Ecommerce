@@ -1,0 +1,72 @@
+
+import { Component } from '@angular/core';
+import { CommonModule } from '@angular/common';
+import { FormsModule } from '@angular/forms';
+import { Router } from '@angular/router';
+import { OrderService, CreateOrderRequest } from '../../services/order';
+import { CartService } from '../../services/cart';
+
+@Component({
+  selector: 'app-checkout',
+  standalone: true,
+  imports: [CommonModule, FormsModule],
+  templateUrl: './checkout.html',
+  styleUrl: './checkout.scss',
+})
+export class Checkout {
+
+  shippingAddress = '';
+  paymentMethod = 'CashOnDelivery';
+
+  isLoading = false;
+  errorMessage = '';
+
+  constructor(
+    private orderService: OrderService,
+    private cartService: CartService,
+    private router: Router
+  ) { }
+
+  placeOrder(): void {
+
+    if (!this.shippingAddress.trim()) {
+      this.errorMessage = 'Please enter your shipping address.';
+      return;
+    }
+
+    if (this.shippingAddress.trim().length < 10) {
+      this.errorMessage = 'Shipping address must contain at least 10 characters.';
+      return;
+    }
+
+    const orderData: CreateOrderRequest = {
+      shippingAddress: this.shippingAddress.trim(),
+      paymentMethod: this.paymentMethod
+    };
+
+    this.isLoading = true;
+    this.errorMessage = '';
+
+    this.orderService.createOrder(orderData).subscribe({
+
+      next: (response) => {
+        this.isLoading = false;
+
+        // Reset the cart counter in the header
+        this.cartService.resetCartCount();
+
+        alert(`Order placed successfully! Order ID: ${response.orderId}`);
+
+        this.router.navigate(['/orders']);
+      },
+
+      error: (error) => {
+        this.isLoading = false;
+
+        this.errorMessage =
+          error.error?.message || 'Unable to place your order. Please try again.';
+      }
+
+    });
+  }
+}

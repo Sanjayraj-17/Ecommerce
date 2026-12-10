@@ -1,0 +1,112 @@
+
+<div class="orders-container">
+
+  <div class="orders-header">
+    <h1>My Orders</h1>
+    <p>View your order history and track your purchases.</p>
+  </div>
+
+  @if (isLoading) {
+  <div class="loading">
+    Loading your orders...
+  </div>
+  }
+
+  @if (errorMessage) {
+  <div class="error-message">
+    {{ errorMessage }}
+  </div>
+  }
+
+  @if (!isLoading && !errorMessage) {
+
+  @if (orders.length === 0) {
+  <div class="empty-orders">
+    <h2>No orders yet!</h2>
+    <p>Your purchases will appear here after you place an order.</p>
+  </div>
+  }
+
+  @if (orders.length > 0) {
+
+  <div class="orders-list">
+
+    @for (order of orders; track order.orderId) {
+
+    <div class="order-card">
+
+      <div class="order-header">
+
+        <div>
+          <h2>Order #{{ order.orderId }}</h2>
+          <p>
+            Ordered on:
+            {{ order.orderDate | date:'medium' }}
+          </p>
+        </div>
+
+        <span class="order-status">
+          {{ order.orderStatus }}
+        </span>
+
+      </div>
+
+      <div class="order-details">
+
+        <div class="detail-row">
+          <span>Payment Method</span>
+          <strong>{{ order.paymentMethod }}</strong>
+        </div>
+
+        <div class="detail-row">
+          <span>Payment Status</span>
+          <strong>{{ order.paymentStatus }}</strong>
+        </div>
+
+        <div class="detail-row">
+          <span>Shipping Address</span>
+          <strong>{{ order.shippingAddress }}</strong>
+        </div>
+
+      </div>
+
+      <div class="order-items">
+
+        <h3>Purchased Products</h3>
+
+        @for (item of order.items; track item.orderItemId) {
+
+        <div class="order-item">
+
+          <div>
+            <h4>{{ item.productName }}</h4>
+            <p>Quantity: {{ item.quantity }}</p>
+          </div>
+
+          <div class="item-price">
+            <p>₹{{ item.unitPrice }} each</p>
+            <strong>₹{{ item.subtotal }}</strong>
+          </div>
+
+        </div>
+
+        }
+
+      </div>
+
+      <div class="order-total">
+        <span>Total Amount</span>
+        <strong>₹{{ order.totalAmount }}</strong>
+      </div>
+
+    </div>
+
+    }
+
+  </div>
+
+  }
+
+  }
+
+</div>
