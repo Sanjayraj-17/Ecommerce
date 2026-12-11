@@ -1,8 +1,9 @@
 
-import { Component, OnInit, signal } from '@angular/core';
+import { Component, OnDestroy, OnInit, signal } from '@angular/core';
 import { HttpErrorResponse } from '@angular/common/http';
 import { FormsModule } from '@angular/forms';
-import { finalize } from 'rxjs';
+import { Subscription, finalize } from 'rxjs';
+import { Auth } from '../../services/auth';
 import { Category, CategoryService } from '../../services/category';
 
 @Component({
@@ -12,13 +13,16 @@ import { Category, CategoryService } from '../../services/category';
   styleUrl: './categories.scss',
   templateUrl: './categories.html',
 })
-export class Categories implements OnInit {
+export class Categories implements OnInit, OnDestroy {
 
   // Stores category data
   readonly categories = signal<Category[]>([]);
 
   // Tracks loading status
   readonly loading = signal(false);
+
+  // Tracks whether current user has Admin role
+  readonly isAdmin = signal(false);
 
   // Stores error message
   readonly errorMessage = signal('');
@@ -33,10 +37,42 @@ export class Categories implements OnInit {
   // Stores the ID of the category being edited
   readonly editingCategoryId = signal<number | null>(null);
 
-  constructor(private categoryService: CategoryService) { }
+  private subscriptions = new Subscription();
+
+  constructor(
+    private categoryService: CategoryService,
+    private auth: Auth
+  ) { }
 
   ngOnInit(): void {
+    this.updateAdminState();
+
+    if (this.auth.isLoggedIn$) {
+      this.subscriptions.add(
+        this.auth.isLoggedIn$.subscribe(() => this.updateAdminState())
+      );
+    }
+
+    if (this.auth.userRole$) {
+      this.subscriptions.add(
+        this.auth.userRole$.subscribe(() => this.updateAdminState())
+      );
+    }
+
     this.loadCategories();
+  }
+
+  private updateAdminState(): void {
+    const admin =
+      this.auth.isLoggedIn() &&
+      this.auth.getUserRole()?.trim().toLowerCase() === 'admin';
+
+    this.isAdmin.set(admin);
+
+    if (!admin) {
+      this.resetForm();
+      this.successMessage.set('');
+    }
   }
 
   // Fetch all categories
@@ -61,6 +97,10 @@ export class Categories implements OnInit {
 
   // Add a new category or update an existing one
   addCategory(): void {
+    if (!this.isAdmin()) {
+      return;
+    }
+
     const name = this.categoryName().trim();
     const description = this.description().trim();
 
@@ -100,11 +140,13 @@ export class Categories implements OnInit {
 
       error: (error: HttpErrorResponse) => {
         this.errorMessage.set(
-          error.status === 409
-            ? 'This category already exists.'
-            : error.status === 0
-              ? 'Unable to connect to the API.'
-              : `Operation failed (HTTP ${error.status}).`
+          error.status === 401 || error.status === 403
+            ? 'You are not authorized to manage categories.'
+            : error.status === 409
+              ? 'This category already exists.'
+              : error.status === 0
+                ? 'Unable to connect to the API.'
+                : `Operation failed (HTTP ${error.status}).`
         );
       }
     });
@@ -112,6 +154,10 @@ export class Categories implements OnInit {
 
   // Load selected category into the form
   editCategory(category: Category): void {
+    if (!this.isAdmin()) {
+      return;
+    }
+
     this.categoryName.set(category.categoryName);
     this.description.set(category.description || '');
     this.editingCategoryId.set(category.categoryId ?? null);
@@ -122,6 +168,10 @@ export class Categories implements OnInit {
 
   // Delete a category
   deleteCategory(id: number): void {
+    if (!this.isAdmin()) {
+      return;
+    }
+
     const confirmed = window.confirm(
       'Are you sure you want to delete this category?'
     );
@@ -149,9 +199,11 @@ export class Categories implements OnInit {
 
       error: (error: HttpErrorResponse) => {
         this.errorMessage.set(
-          error.status === 0
-            ? 'Unable to connect to the API.'
-            : `Unable to delete category (HTTP ${error.status}).`
+          error.status === 401 || error.status === 403
+            ? 'You are not authorized to delete categories.'
+            : error.status === 0
+              ? 'Unable to connect to the API.'
+              : `Unable to delete category (HTTP ${error.status}).`
         );
       }
     });
@@ -162,5 +214,9 @@ export class Categories implements OnInit {
     this.categoryName.set('');
     this.description.set('');
     this.editingCategoryId.set(null);
+  }
+
+  ngOnDestroy(): void {
+    this.subscriptions.unsubscribe();
   }
 }

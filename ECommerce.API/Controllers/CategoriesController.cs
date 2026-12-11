@@ -1,6 +1,7 @@
 
 using ECommerce.API.DTOs.Category;
 using ECommerce.API.Services.Interfaces;
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 
 namespace ECommerce.API.Controllers;
@@ -38,6 +39,7 @@ public class CategoriesController : ControllerBase
     }
 
     // POST: api/Categories
+    [Authorize(Roles = "Admin")]
     [HttpPost]
     public async Task<IActionResult> Create(
         CreateCategoryDto dto)
@@ -58,6 +60,7 @@ public class CategoriesController : ControllerBase
     }
 
     // PUT: api/Categories/1
+    [Authorize(Roles = "Admin")]
     [HttpPut("{id}")]
     public async Task<IActionResult> Update(
         int id,
@@ -79,6 +82,7 @@ public class CategoriesController : ControllerBase
     }
 
     // DELETE: api/Categories/1
+    [Authorize(Roles = "Admin")]
     [HttpDelete("{id}")]
     public async Task<IActionResult> Delete(int id)
     {

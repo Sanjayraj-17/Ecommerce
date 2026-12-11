@@ -1,9 +1,10 @@
 
 <section class="page">
-  <h1>Category Management</h1>
-  <p>Manage your product categories.</p>
+  <h1>{{ isAdmin() ? 'Category Management' : 'Categories' }}</h1>
+  <p>{{ isAdmin() ? 'Manage your product categories.' : 'Browse available product categories.' }}</p>
 
-  <!-- Add / Update Category Form -->
+  <!-- Add / Update Category Form (Admin Only) -->
+  @if (isAdmin()) {
   <div class="category-form">
     <h2>
       {{ editingCategoryId() !== null ? 'Update Category' : 'Add New Category' }}
@@ -32,6 +33,7 @@
       }
     </form>
   </div>
+  }
 
   <!-- Error Message -->
   @if (errorMessage()) {
@@ -59,6 +61,7 @@
           <p>{{ category.description || 'No description' }}</p>
         </div>
 
+        @if (isAdmin()) {
         <div class="actions">
           <button type="button"
                   (click)="editCategory(category)">
@@ -71,6 +74,7 @@
             Delete
           </button>
         </div>
+        }
       </li>
       }
     </ul>
