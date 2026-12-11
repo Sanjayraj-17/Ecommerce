@@ -1,0 +1,155 @@
+<div class="inventory-container">
+
+  <div class="inventory-header">
+    <div>
+      <h1>Inventory Management</h1>
+      <p>Monitor stock levels and restock products.</p>
+    </div>
+
+    <a class="back-link" routerLink="/admin">← Back to Admin Dashboard</a>
+  </div>
+
+  @if (restockSuccessMessage()) {
+    <div class="feedback-success" role="status">
+      {{ restockSuccessMessage() }}
+    </div>
+  }
+
+  @if (restockErrorMessage()) {
+    <div class="feedback-error" role="alert">
+      {{ restockErrorMessage() }}
+    </div>
+  }
+
+  @if (isLoading()) {
+    <div class="inventory-state" role="status">
+      Loading inventory data...
+    </div>
+  } @else if (errorMessage()) {
+    <div class="inventory-error" role="alert">
+      <p>{{ errorMessage() }}</p>
+      <button type="button" (click)="loadInventory()">Retry</button>
+    </div>
+  } @else {
+    <div class="summary-grid">
+      <div class="summary-card">
+        <div class="card-icon total-icon">📦</div>
+        <div>
+          <p>Total Inventory Items</p>
+          <h3>{{ totalItems() }}</h3>
+        </div>
+      </div>
+
+      <div class="summary-card">
+        <div class="card-icon stock-icon">📊</div>
+        <div>
+          <p>Total Available Stock</p>
+          <h3>{{ totalAvailableStock() }}</h3>
+        </div>
+      </div>
+
+      <div class="summary-card">
+        <div class="card-icon low-icon">⚠️</div>
+        <div>
+          <p>Low Stock Products</p>
+          <h3>{{ lowStockCount() }}</h3>
+        </div>
+      </div>
+
+      <div class="summary-card">
+        <div class="card-icon out-icon">🚫</div>
+        <div>
+          <p>Out of Stock Products</p>
+          <h3>{{ outOfStockCount() }}</h3>
+        </div>
+      </div>
+    </div>
+
+    <div class="filter-bar">
+      <button type="button"
+              [class.active]="selectedFilter() === 'all'"
+              (click)="setFilter('all')">
+        All Inventory
+      </button>
+      <button type="button"
+              [class.active]="selectedFilter() === 'in-stock'"
+              (click)="setFilter('in-stock')">
+        In Stock
+      </button>
+      <button type="button"
+              [class.active]="selectedFilter() === 'low-stock'"
+              (click)="setFilter('low-stock')">
+        Low Stock
+      </button>
+      <button type="button"
+              [class.active]="selectedFilter() === 'out-of-stock'"
+              (click)="setFilter('out-of-stock')">
+        Out of Stock
+      </button>
+    </div>
+
+    @if (inventoryItems().length === 0) {
+      <div class="inventory-state">
+        No inventory records available.
+      </div>
+    } @else if (filteredInventory().length === 0) {
+      <div class="inventory-state">
+        No inventory items match the selected filter.
+      </div>
+    } @else {
+      <div class="table-wrapper">
+        <table class="inventory-table">
+          <thead>
+            <tr>
+              <th>Product</th>
+              <th>Product ID</th>
+              <th>Available Stock</th>
+              <th>Reorder Level</th>
+              <th>Status</th>
+              <th>Last Updated</th>
+              <th>Action</th>
+            </tr>
+          </thead>
+          <tbody>
+            @for (item of filteredInventory(); track item.inventoryId) {
+              <tr>
+                <td>{{ item.product?.productName || ('Product #' + item.productId) }}</td>
+                <td>{{ item.productId }}</td>
+                <td>{{ item.availableStock }}</td>
+                <td>{{ item.reorderLevel }}</td>
+                <td>
+                  <span class="status-badge" [class]="getStatusClass(item)">
+                    {{ getStockStatus(item) }}
+                  </span>
+                </td>
+                <td>{{ item.lastUpdated | date: 'medium' }}</td>
+                <td>
+                  <div class="restock-controls">
+                    <input type="number"
+                           min="1"
+                           step="1"
+                           aria-label="Restock quantity"
+                           placeholder="Qty"
+                           [ngModel]="getRestockQuantity(item.productId)"
+                           (ngModelChange)="setRestockQuantity(item.productId, $event)"
+                           [disabled]="restockingProductId() !== null" />
+                    <button type="button"
+                            (click)="restock(item)"
+                            [disabled]="restockingProductId() !== null">
+                      @if (restockingProductId() === item.productId) {
+                        Restocking...
+                      } @else {
+                        Restock
+                      }
+                    </button>
+                  </div>
+                </td>
+              </tr>
+            }
+          </tbody>
+        </table>
+      </div>
+    }
+  }
+
+</div>

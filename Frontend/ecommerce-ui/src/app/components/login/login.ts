@@ -57,9 +57,11 @@ export class Login {
         // Get the originally requested page
         const returnUrl =
           this.route.snapshot.queryParams['returnUrl'];
+        const isAdmin =
+          response.role?.trim().toLowerCase() === 'admin';
 
-        // Redirect to requested page or Home
-        this.router.navigateByUrl(returnUrl || '/');
+        // Redirect to requested page, Admin Dashboard for Admin, or Home
+        this.router.navigateByUrl(returnUrl || (isAdmin ? '/admin' : '/'));
       },
 
       error: (error) => {

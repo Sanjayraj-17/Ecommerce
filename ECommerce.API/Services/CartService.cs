@@ -8,168 +8,178 @@ namespace ECommerce.API.Services;
 
 public class CartService : ICartService
 {
-	private readonly ICartRepository _cartRepository;
-	private readonly IProductRepository _productRepository;
+    private readonly ICartRepository _cartRepository;
+    private readonly IProductRepository _productRepository;
 
-	public CartService(
-		ICartRepository cartRepository,
-		IProductRepository productRepository)
-	{
-		_cartRepository = cartRepository;
-		_productRepository = productRepository;
-	}
+    public CartService(
+        ICartRepository cartRepository,
+        IProductRepository productRepository)
+    {
+        _cartRepository = cartRepository;
+        _productRepository = productRepository;
+    }
 
-	public async Task<CartResponseDto> GetCartAsync(int userId)
-	{
-		var cart = await _cartRepository.GetByUserIdAsync(userId);
+    public async Task<CartResponseDto> GetCartAsync(int userId)
+    {
+        var cart = await _cartRepository.GetByUserIdAsync(userId);
 
-		if (cart == null)
-		{
-			return new CartResponseDto
-			{
-				UserId = userId
-			};
-		}
+        if (cart == null)
+        {
+            return new CartResponseDto
+            {
+                UserId = userId
+            };
+        }
 
-		return MapToCartResponse(cart);
-	}
+        return MapToCartResponse(cart);
+    }
 
-	public async Task<CartResponseDto> AddToCartAsync(
-		int userId,
-		AddToCartDto dto)
-	{
-		// 1. Find the product
-		var product = await _productRepository.GetByIdAsync(dto.ProductId);
+    public async Task<CartResponseDto> AddToCartAsync(
+        int userId,
+        AddToCartDto dto)
+    {
+        // 1. Find the product
+        var product = await _productRepository.GetByIdAsync(dto.ProductId);
 
-		if (product == null || !product.IsActive)
-			throw new InvalidOperationException("Product is unavailable.");
+        if (product == null || !product.IsActive)
+            throw new InvalidOperationException("Product is unavailable.");
 
-		if (dto.Quantity < 1 || dto.Quantity > product.StockQuantity)
-			throw new InvalidOperationException("Insufficient product stock.");
+        if (product.Inventory == null)
+            throw new InvalidOperationException("Product inventory is unavailable.");
 
-		// 2. Find the user's cart or create a new one
-		var cart = await _cartRepository.GetByUserIdAsync(userId);
+        // 2. Validate requested quantity against Inventory
+        if (dto.Quantity < 1 ||
+            dto.Quantity > product.Inventory.AvailableStock)
+        {
+            throw new InvalidOperationException("Insufficient product stock.");
+        }
 
-		if (cart == null)
-		{
-			cart = new Cart
-			{
-				UserId = userId
-			};
+        // 3. Find the user's cart or create a new one
+        var cart = await _cartRepository.GetByUserIdAsync(userId);
 
-			await _cartRepository.AddAsync(cart);
-		}
+        if (cart == null)
+        {
+            cart = new Cart
+            {
+                UserId = userId
+            };
 
-		// 3. Check whether this product already exists in the cart
-		var existingItem = await _cartRepository.GetCartItemAsync(
-			cart.CartId,
-			dto.ProductId);
+            await _cartRepository.AddAsync(cart);
+        }
 
-		if (existingItem != null)
-		{
-			int newQuantity = existingItem.Quantity + dto.Quantity;
+        // 4. Check whether this product already exists in the cart
+        var existingItem = await _cartRepository.GetCartItemAsync(
+            cart.CartId,
+            dto.ProductId);
 
-			if (newQuantity > product.StockQuantity)
-				throw new InvalidOperationException("Insufficient product stock.");
+        if (existingItem != null)
+        {
+            int newQuantity = existingItem.Quantity + dto.Quantity;
 
-			existingItem.Quantity = newQuantity;
+            if (newQuantity > product.Inventory.AvailableStock)
+                throw new InvalidOperationException("Insufficient product stock.");
 
-			await _cartRepository.UpdateCartItemAsync(existingItem);
-		}
-		else
-		{
-			var cartItem = new CartItem
-			{
-				CartId = cart.CartId,
-				ProductId = dto.ProductId,
-				Quantity = dto.Quantity
-			};
+            existingItem.Quantity = newQuantity;
 
-			await _cartRepository.AddCartItemAsync(cartItem);
-		}
+            await _cartRepository.UpdateCartItemAsync(existingItem);
+        }
+        else
+        {
+            var cartItem = new CartItem
+            {
+                CartId = cart.CartId,
+                ProductId = dto.ProductId,
+                Quantity = dto.Quantity
+            };
 
-		// 4. Return the updated cart
-		var updatedCart = await _cartRepository.GetByUserIdAsync(userId);
+            await _cartRepository.AddCartItemAsync(cartItem);
+        }
 
-		return MapToCartResponse(updatedCart!);
-	}
+        // 5. Return the updated cart
+        var updatedCart = await _cartRepository.GetByUserIdAsync(userId);
 
-	public async Task<CartResponseDto> UpdateCartItemAsync(
-		int userId,
-		int cartItemId,
-		UpdateCartItemDto dto)
-	{
-		var cart = await _cartRepository.GetByUserIdAsync(userId);
+        return MapToCartResponse(updatedCart!);
+    }
 
-		if (cart == null)
-			throw new InvalidOperationException("Cart not found.");
+    public async Task<CartResponseDto> UpdateCartItemAsync(
+        int userId,
+        int cartItemId,
+        UpdateCartItemDto dto)
+    {
+        var cart = await _cartRepository.GetByUserIdAsync(userId);
 
-		var item = cart.CartItems
-			.FirstOrDefault(ci => ci.CartItemId == cartItemId);
+        if (cart == null)
+            throw new InvalidOperationException("Cart not found.");
 
-		if (item == null || item.Product == null)
-			throw new InvalidOperationException("Cart item not found.");
+        var item = cart.CartItems
+            .FirstOrDefault(ci => ci.CartItemId == cartItemId);
 
-		if (dto.Quantity < 1 ||
-			dto.Quantity > item.Product.StockQuantity)
-		{
-			throw new InvalidOperationException("Insufficient product stock.");
-		}
+        if (item == null || item.Product == null)
+            throw new InvalidOperationException("Cart item not found.");
 
-		item.Quantity = dto.Quantity;
+        if (item.Product.Inventory == null)
+            throw new InvalidOperationException("Product inventory is unavailable.");
 
-		await _cartRepository.UpdateCartItemAsync(item);
+        if (dto.Quantity < 1 ||
+            dto.Quantity > item.Product.Inventory.AvailableStock)
+        {
+            throw new InvalidOperationException("Insufficient product stock.");
+        }
 
-		var updatedCart = await _cartRepository.GetByUserIdAsync(userId);
+        item.Quantity = dto.Quantity;
 
-		return MapToCartResponse(updatedCart!);
-	}
+        await _cartRepository.UpdateCartItemAsync(item);
 
-	public async Task<CartResponseDto> RemoveCartItemAsync(
-		int userId,
-		int cartItemId)
-	{
-		var cart = await _cartRepository.GetByUserIdAsync(userId);
+        var updatedCart = await _cartRepository.GetByUserIdAsync(userId);
 
-		if (cart == null)
-			throw new InvalidOperationException("Cart not found.");
+        return MapToCartResponse(updatedCart!);
+    }
 
-		var item = cart.CartItems
-			.FirstOrDefault(ci => ci.CartItemId == cartItemId);
+    public async Task<CartResponseDto> RemoveCartItemAsync(
+        int userId,
+        int cartItemId)
+    {
+        var cart = await _cartRepository.GetByUserIdAsync(userId);
 
-		if (item == null)
-			throw new InvalidOperationException("Cart item not found.");
+        if (cart == null)
+            throw new InvalidOperationException("Cart not found.");
 
-		await _cartRepository.RemoveCartItemAsync(item);
+        var item = cart.CartItems
+            .FirstOrDefault(ci => ci.CartItemId == cartItemId);
 
-		var updatedCart = await _cartRepository.GetByUserIdAsync(userId);
+        if (item == null)
+            throw new InvalidOperationException("Cart item not found.");
 
-		return updatedCart == null
-			? new CartResponseDto { UserId = userId }
-			: MapToCartResponse(updatedCart);
-	}
+        await _cartRepository.RemoveCartItemAsync(item);
 
-	private static CartResponseDto MapToCartResponse(Cart cart)
-	{
-		var items = cart.CartItems.Select(item =>
-			new CartItemResponseDto
-			{
-				CartItemId = item.CartItemId,
-				ProductId = item.ProductId,
-				ProductName = item.Product?.ProductName ?? string.Empty,
-				Price = item.Product?.Price ?? 0,
-				Quantity = item.Quantity,
-				Subtotal = (item.Product?.Price ?? 0) * item.Quantity,
-				ImageUrl = item.Product?.ImageUrl
-			}).ToList();
+        var updatedCart = await _cartRepository.GetByUserIdAsync(userId);
 
-		return new CartResponseDto
-		{
-			CartId = cart.CartId,
-			UserId = cart.UserId,
-			Items = items,
-			TotalAmount = items.Sum(item => item.Subtotal),
-			TotalItems = items.Sum(item => item.Quantity)
-		};
-	}
+        return updatedCart == null
+            ? new CartResponseDto { UserId = userId }
+            : MapToCartResponse(updatedCart);
+    }
+
+    private static CartResponseDto MapToCartResponse(Cart cart)
+    {
+        var items = cart.CartItems.Select(item =>
+            new CartItemResponseDto
+            {
+                CartItemId = item.CartItemId,
+                ProductId = item.ProductId,
+                ProductName = item.Product?.ProductName ?? string.Empty,
+                Price = item.Product?.Price ?? 0,
+                Quantity = item.Quantity,
+                Subtotal = (item.Product?.Price ?? 0) * item.Quantity,
+                ImageUrl = item.Product?.ImageUrl
+            }).ToList();
+
+        return new CartResponseDto
+        {
+            CartId = cart.CartId,
+            UserId = cart.UserId,
+            Items = items,
+            TotalAmount = items.Sum(item => item.Subtotal),
+            TotalItems = items.Sum(item => item.Quantity)
+        };
+    }
 }

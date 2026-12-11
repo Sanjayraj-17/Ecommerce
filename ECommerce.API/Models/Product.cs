@@ -22,6 +22,8 @@ public class Product
     // Foreign key
     public int? CategoryId { get; set; }
 
+    public Inventory? Inventory { get; set; }
+
     // Navigation property
     public Category? Category { get; set; }
 

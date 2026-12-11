@@ -1,7 +1,7 @@
 
 import { Injectable } from '@angular/core';
 import { HttpClient } from '@angular/common/http';
-import { Observable, tap } from 'rxjs';
+import { BehaviorSubject, Observable, tap } from 'rxjs';
 
 export interface LoginRequest {
   email: string;
@@ -29,8 +29,14 @@ export interface AuthResponse {
 export class Auth {
 
   private apiUrl = 'http://localhost:5126/api/Auth';
+  private isLoggedInSubject = new BehaviorSubject<boolean>(false);
+  private userRoleSubject = new BehaviorSubject<string | null>(null);
+  readonly isLoggedIn$ = this.isLoggedInSubject.asObservable();
+  readonly userRole$ = this.userRoleSubject.asObservable();
 
-  constructor(private http: HttpClient) { }
+  constructor(private http: HttpClient) {
+    this.syncAuthState();
+  }
 
   // Register customer
   register(data: RegisterRequest): Observable<AuthResponse> {
@@ -54,28 +60,103 @@ export class Auth {
 
   // Save JWT token and user role
   private saveAuthData(response: AuthResponse): void {
-    localStorage.setItem('authToken', response.token);
-    localStorage.setItem('userRole', response.role);
+    const token = response?.token?.trim();
+    const role = response?.role?.trim();
+
+    if (token) {
+      localStorage.setItem('authToken', token);
+    } else {
+      localStorage.removeItem('authToken');
+    }
+
+    if (role) {
+      localStorage.setItem('userRole', role);
+    } else {
+      localStorage.removeItem('userRole');
+    }
+
+    this.syncAuthState();
   }
 
   // Get JWT token
   getToken(): string | null {
-    return localStorage.getItem('authToken');
+    const rawToken = localStorage.getItem('authToken');
+    const token = rawToken?.trim();
+
+    if (!token || token === 'null' || token === 'undefined') {
+      return null;
+    }
+
+    if (this.isJwtExpired(token)) {
+      this.clearAuthStorage();
+      return null;
+    }
+
+    return token;
   }
 
   // Get logged-in user's role
   getUserRole(): string | null {
-    return localStorage.getItem('userRole');
+    const rawRole = localStorage.getItem('userRole');
+    const role = rawRole?.trim();
+
+    if (!role || role === 'null' || role === 'undefined') {
+      return null;
+    }
+
+    return role;
   }
 
   // Check login status
   isLoggedIn(): boolean {
-    return !!this.getToken();
+    return this.hasValidToken();
+  }
+
+  // Check if current user is an authenticated Admin
+  isAdmin(): boolean {
+    return this.isLoggedIn() && this.getUserRole()?.trim().toLowerCase() === 'admin';
   }
 
   // Logout
   logout(): void {
+    this.clearAuthStorage();
+    this.isLoggedInSubject.next(false);
+    this.userRoleSubject.next(null);
+  }
+
+  private syncAuthState(): void {
+    const loggedIn = this.hasValidToken();
+    this.isLoggedInSubject.next(loggedIn);
+    this.userRoleSubject.next(loggedIn ? this.getUserRole() : null);
+  }
+
+  private hasValidToken(): boolean {
+    return !!this.getToken();
+  }
+
+  private clearAuthStorage(): void {
     localStorage.removeItem('authToken');
     localStorage.removeItem('userRole');
+  }
+
+  private isJwtExpired(token: string): boolean {
+    const parts = token.split('.');
+    if (parts.length !== 3) {
+      return false;
+    }
+
+    try {
+      const base64 = parts[1].replace(/-/g, '+').replace(/_/g, '/');
+      const padded = base64.padEnd(base64.length + ((4 - (base64.length % 4)) % 4), '=');
+      const payload = JSON.parse(atob(padded)) as { exp?: unknown };
+
+      if (typeof payload.exp === 'number') {
+        return Date.now() >= payload.exp * 1000;
+      }
+    } catch {
+      return true;
+    }
+
+    return false;
   }
 }

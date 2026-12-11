@@ -20,7 +20,13 @@ describe('Products', () => {
     productName: 'Wireless Mouse',
     description: 'Bluetooth wireless mouse',
     price: 599,
-    stockQuantity: 25,
+    inventory: {
+      inventoryId: 1,
+      productId: 1,
+      availableStock: 25,
+      reorderLevel: 5,
+      lastUpdated: '2026-12-11T10:00:00Z'
+    },
     imageUrl: 'https://example.com/mouse.jpg',
     isActive: true,
   };
@@ -107,5 +113,72 @@ describe('Products', () => {
     expect(
       fixture.nativeElement.querySelector('h3')?.textContent
     ).toContain('Wireless Mouse');
+  });
+
+  // Test 4: Exclude inactive products from customer storefront
+  it('should display only active products on the customer products page', () => {
+    const inactiveProduct: Product = {
+      ...product,
+      productId: 2,
+      productName: 'Hidden Draft Item',
+      isActive: false
+    };
+
+    httpTestingController.expectOne(apiUrl).flush([product, inactiveProduct]);
+    fixture.detectChanges();
+
+    expect(component.products().length).toBe(1);
+    expect(fixture.nativeElement.textContent).toContain('Wireless Mouse');
+    expect(fixture.nativeElement.textContent).not.toContain('Hidden Draft Item');
+  });
+
+  // Test 5: Dynamic image rendering and fallback on empty or broken image URL
+  it('should render product image from imageUrl and fall back cleanly when missing or broken', () => {
+    const noImageProduct: Product = {
+      ...product,
+      productId: 2,
+      productName: 'Keyboard',
+      imageUrl: ''
+    };
+
+    httpTestingController.expectOne(apiUrl).flush([product, noImageProduct]);
+    fixture.detectChanges();
+
+    const imgs = fixture.nativeElement.querySelectorAll('img.product-photo') as NodeListOf<HTMLImageElement>;
+    expect(imgs.length).toBe(1);
+    expect(imgs[0].getAttribute('src')).toBe('https://example.com/mouse.jpg');
+    expect(imgs[0].getAttribute('alt')).toBe('Wireless Mouse');
+
+    // Second card has no imageUrl, so fallback icon renders
+    const fallbacks = fixture.nativeElement.querySelectorAll('.product-icon');
+    expect(fallbacks.length).toBe(1);
+
+    // Simulate broken image error on first card
+    imgs[0].dispatchEvent(new Event('error'));
+    fixture.detectChanges();
+
+    expect(fixture.nativeElement.querySelectorAll('img.product-photo').length).toBe(0);
+    expect(fixture.nativeElement.querySelectorAll('.product-icon').length).toBe(2);
+  });
+
+  // Test 6: Reloading products after editing imageUrl renders the updated image
+  it('should clear failed image state and show updated imageUrl after reload', () => {
+    httpTestingController.expectOne(apiUrl).flush([product]);
+    fixture.detectChanges();
+
+    const img = fixture.nativeElement.querySelector('img.product-photo') as HTMLImageElement;
+    img.dispatchEvent(new Event('error'));
+    fixture.detectChanges();
+    expect(fixture.nativeElement.querySelector('img.product-photo')).toBeNull();
+
+    component.loadProducts();
+    httpTestingController.expectOne(apiUrl).flush([
+      { ...product, imageUrl: 'https://example.com/mouse-v2.jpg' }
+    ]);
+    fixture.detectChanges();
+
+    const updatedImg = fixture.nativeElement.querySelector('img.product-photo') as HTMLImageElement;
+    expect(updatedImg).toBeTruthy();
+    expect(updatedImg.getAttribute('src')).toBe('https://example.com/mouse-v2.jpg');
   });
 });

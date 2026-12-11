@@ -1,0 +1,217 @@
+<div class="admin-products-container">
+
+  <div class="page-header">
+    <div>
+      <h1>Product Management</h1>
+      <p>Add, edit, activate, or remove store products.</p>
+    </div>
+
+    <div class="header-actions">
+      <a class="nav-link" routerLink="/admin">← Back to Dashboard</a>
+      <a class="nav-link primary" routerLink="/admin/inventory">Manage Inventory</a>
+    </div>
+  </div>
+
+  @if (successMessage()) {
+    <div class="feedback-success" role="status">
+      {{ successMessage() }}
+    </div>
+  }
+
+  @if (errorMessage()) {
+    <div class="feedback-error" role="alert">
+      <span>{{ errorMessage() }}</span>
+      <button type="button" (click)="loadProducts()">Retry</button>
+    </div>
+  }
+
+  <div class="form-card">
+    <h2>{{ editingProductId() !== null ? 'Edit Product' : 'Add New Product' }}</h2>
+
+    @if (formErrorMessage()) {
+      <div class="form-alert" role="alert">
+        {{ formErrorMessage() }}
+      </div>
+    }
+
+    @if (categoryErrorMessage()) {
+      <div class="form-warning" role="status">
+        {{ categoryErrorMessage() }}
+      </div>
+    }
+
+    <form [formGroup]="productForm" (ngSubmit)="onSubmit()" class="product-form">
+      <div class="form-grid">
+        <div class="form-group">
+          <label for="productName">Product Name *</label>
+          <input id="productName"
+                 type="text"
+                 formControlName="productName"
+                 placeholder="Enter product name" />
+          @if (productForm.get('productName')?.touched && productForm.get('productName')?.hasError('required')) {
+            <small class="field-error">Product name is required.</small>
+          }
+        </div>
+
+        <div class="form-group">
+          <label for="categoryId">Category</label>
+          <select id="categoryId" formControlName="categoryId">
+            <option [ngValue]="null">-- Select Category --</option>
+            @for (category of categories(); track category.categoryId) {
+              <option [ngValue]="category.categoryId">{{ category.categoryName }}</option>
+            }
+          </select>
+        </div>
+
+        <div class="form-group">
+          <label for="price">Price (₹) *</label>
+          <input id="price"
+                 type="number"
+                 step="0.01"
+                 min="0.01"
+                 formControlName="price"
+                 placeholder="0.00" />
+          @if (productForm.get('price')?.touched && productForm.get('price')?.invalid) {
+            <small class="field-error">Price must be greater than 0.</small>
+          }
+        </div>
+
+        <div class="form-group">
+          <label for="stockQuantity">
+            {{ editingProductId() !== null ? 'Stock Quantity *' : 'Initial Stock Quantity *' }}
+          </label>
+          <input id="stockQuantity"
+                 type="number"
+                 step="1"
+                 min="0"
+                 formControlName="stockQuantity"
+                 placeholder="0" />
+          @if (productForm.get('stockQuantity')?.touched && productForm.get('stockQuantity')?.invalid) {
+            <small class="field-error">Stock cannot be negative.</small>
+          }
+        </div>
+
+        <div class="form-group full-width">
+          <label for="imageUrl">Image URL</label>
+          <input id="imageUrl"
+                 type="text"
+                 formControlName="imageUrl"
+                 placeholder="https://example.com/product.jpg" />
+        </div>
+
+        <div class="form-group full-width">
+          <label for="description">Description</label>
+          <textarea id="description"
+                    rows="3"
+                    formControlName="description"
+                    placeholder="Enter product description"></textarea>
+        </div>
+
+        <div class="form-group checkbox-group full-width">
+          <label>
+            <input type="checkbox" formControlName="isActive" />
+            <span>Active (visible to customers)</span>
+          </label>
+        </div>
+      </div>
+
+      <div class="form-actions">
+        <button type="submit" class="btn-primary" [disabled]="isSubmitting()">
+          @if (isSubmitting()) {
+            Saving...
+          } @else if (editingProductId() !== null) {
+            Update Product
+          } @else {
+            Add Product
+          }
+        </button>
+
+        @if (editingProductId() !== null) {
+          <button type="button" class="btn-secondary" (click)="cancelEdit()" [disabled]="isSubmitting()">
+            Cancel Edit
+          </button>
+        }
+      </div>
+    </form>
+  </div>
+
+  <div class="table-card">
+    <h2>All Products</h2>
+
+    @if (isLoading()) {
+      <div class="state-box" role="status">
+        Loading products...
+      </div>
+    } @else if (products().length === 0) {
+      <div class="state-box">
+        No products found. Add your first product above.
+      </div>
+    } @else {
+      <div class="table-wrapper">
+        <table class="products-table">
+          <thead>
+            <tr>
+              <th>ID</th>
+              <th>Image</th>
+              <th>Name</th>
+              <th>Category</th>
+              <th>Price</th>
+              <th>Stock</th>
+              <th>Status</th>
+              <th>Actions</th>
+            </tr>
+          </thead>
+          <tbody>
+            @for (product of products(); track product.productId) {
+              <tr>
+                <td>{{ product.productId }}</td>
+                <td>
+                  @if (hasValidImage(product)) {
+                    <img class="product-thumb"
+                         [src]="product.imageUrl!.trim()"
+                         [alt]="product.productName"
+                         (error)="onImageError(product)" />
+                  } @else {
+                    <span class="thumb-placeholder" aria-label="Product image fallback">🛍️</span>
+                  }
+                </td>
+                <td>{{ product.productName }}</td>
+                <td>{{ getCategoryName(product) }}</td>
+                <td>₹{{ product.price }}</td>
+                <td>{{ getAvailableStock(product) }}</td>
+                <td>
+                  <span class="status-badge" [class.active]="product.isActive" [class.inactive]="!product.isActive">
+                    {{ product.isActive ? 'Active' : 'Inactive' }}
+                  </span>
+                </td>
+                <td>
+                  <div class="action-buttons">
+                    <button type="button"
+                            class="btn-edit"
+                            (click)="editProduct(product)"
+                            [disabled]="isSubmitting()">
+                      Edit
+                    </button>
+                    <button type="button"
+                            class="btn-toggle"
+                            (click)="toggleActiveStatus(product)"
+                            [disabled]="togglingProductId() === product.productId || isSubmitting()">
+                      {{ product.isActive ? 'Deactivate' : 'Activate' }}
+                    </button>
+                    <button type="button"
+                            class="btn-delete"
+                            (click)="deleteProduct(product)"
+                            [disabled]="deletingProductId() === product.productId || isSubmitting()">
+                      Delete
+                    </button>
+                  </div>
+                </td>
+              </tr>
+            }
+          </tbody>
+        </table>
+      </div>
+    }
+  </div>
+
+</div>

@@ -50,8 +50,14 @@ public class OrderService : IOrderService
                     "One or more products are unavailable.");
             }
 
+            if (item.Product.Inventory == null)
+            {
+                throw new InvalidOperationException(
+                    $"Inventory not found for {item.Product.ProductName}.");
+            }
+
             if (item.Quantity <= 0 ||
-                item.Quantity > item.Product.StockQuantity)
+                item.Quantity > item.Product.Inventory.AvailableStock)
             {
                 throw new InvalidOperationException(
                     $"Insufficient stock for {item.Product.ProductName}.");
@@ -91,7 +97,7 @@ public class OrderService : IOrderService
             }
         };
 
-        // 7. Save order, reduce stock and clear cart
+        // 7. Save order, reduce inventory and clear cart
         await _orderRepository.CreateOrderAsync(order, cart);
 
         // 8. Return order details

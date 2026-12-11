@@ -1,8 +1,8 @@
 
 using ECommerce.API.Data;
 using ECommerce.API.Models;
-using ECommerce.API.Repositories.Interfaces;
 using Microsoft.EntityFrameworkCore;
+using ECommerce.API.Repositories.Interfaces;
 
 namespace ECommerce.API.Repositories;
 
@@ -37,7 +37,7 @@ public class OrderRepository : IOrderRepository
             .FirstOrDefaultAsync(o => o.OrderId == orderId);
     }
 
-    // Create order, update stock and clear cart
+    // Create order, reduce inventory and clear cart
     // All database changes happen in one transaction
     public async Task CreateOrderAsync(Order order, Cart cart)
     {
@@ -46,10 +46,10 @@ public class OrderRepository : IOrderRepository
 
         try
         {
-            // Save the order and its related items and payment
+            // 1. Add the order and its related items and payment
             await _context.Orders.AddAsync(order);
 
-            // Reduce product stock
+            // 2. Reduce inventory for each cart item
             foreach (var cartItem in cart.CartItems)
             {
                 if (cartItem.Product == null)
@@ -58,21 +58,45 @@ public class OrderRepository : IOrderRepository
                         "Product information is missing.");
                 }
 
-                cartItem.Product.StockQuantity -= cartItem.Quantity;
+                if (cartItem.Product.Inventory == null)
+                {
+                    throw new InvalidOperationException(
+                        $"Inventory not found for {cartItem.Product.ProductName}.");
+                }
+
+                // Atomically reduce stock only when enough is available
+                int affectedRows = await _context.Inventories
+                    .Where(i =>
+                        i.ProductId == cartItem.ProductId &&
+                        i.AvailableStock >= cartItem.Quantity)
+                    .ExecuteUpdateAsync(setters => setters
+                        .SetProperty(
+                            i => i.AvailableStock,
+                            i => i.AvailableStock - cartItem.Quantity)
+                        .SetProperty(
+                            i => i.LastUpdated,
+                            DateTime.UtcNow));
+
+                // If no row was updated, stock is insufficient
+                if (affectedRows == 0)
+                {
+                    throw new InvalidOperationException(
+                        $"Insufficient stock for {cartItem.Product.ProductName}.");
+                }
             }
 
-            // Clear the customer's cart
+            // 3. Clear the customer's cart
             _context.CartItems.RemoveRange(cart.CartItems);
 
-            // Save all changes
+            // 4. Save order and cart changes
             await _context.SaveChangesAsync();
 
-            // Confirm transaction
+            // 5. Confirm transaction
             await transaction.CommitAsync();
         }
         catch
         {
-            // Undo all changes if something fails
+            // Undo all database changes if anything fails
             await transaction.RollbackAsync();
             throw;
         }

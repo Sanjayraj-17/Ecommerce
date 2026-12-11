@@ -12,6 +12,9 @@ import { Orders } from './components/orders/orders';
 
 import { authGuard } from './guards/auth-guard';
 import { roleGuard } from './guards/role-guard';
+import { AdminDashboard } from './components/admin-dashboard/admin-dashboard';
+import { AdminInventory } from './components/admin-inventory/admin-inventory';
+import { AdminProducts } from './components/admin-products/admin-products';
 
 export const routes: Routes = [
 
@@ -33,7 +36,21 @@ export const routes: Routes = [
 
   {
     path: 'admin',
-    component: Home,
+    component: AdminDashboard,
+    canActivate: [roleGuard],
+    data: { role: 'Admin' }
+  },
+
+  {
+    path: 'admin/inventory',
+    component: AdminInventory,
+    canActivate: [roleGuard],
+    data: { role: 'Admin' }
+  },
+
+  {
+    path: 'admin/products',
+    component: AdminProducts,
     canActivate: [roleGuard],
     data: { role: 'Admin' }
   },
@@ -76,6 +93,7 @@ export const routes: Routes = [
   {
     path: '**',
     redirectTo: ''
-  }
+  },
+
 
 ];

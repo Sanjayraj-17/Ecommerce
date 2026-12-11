@@ -53,4 +53,13 @@ describe('roleGuard', () => {
     expect(checkRole('Admin')).toBe(true);
     expect(router.serializeUrl(checkRole('Customer') as UrlTree)).toBe('/');
   });
+
+  it('matches roles safely regardless of case and rejects missing roles', () => {
+    loggedIn = true;
+    userRole = 'admin';
+    expect(checkRole('Admin')).toBe(true);
+
+    userRole = null;
+    expect(router.serializeUrl(checkRole('Admin') as UrlTree)).toBe('/');
+  });
 });

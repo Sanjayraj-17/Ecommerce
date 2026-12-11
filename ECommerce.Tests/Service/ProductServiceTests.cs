@@ -292,4 +292,78 @@ public class ProductServiceTests
             r => r.DeleteAsync(It.IsAny<Product>()),
             Times.Never);
     }
+
+    // Test 11: AddAsync creates Inventory matching initial StockQuantity
+    [Fact]
+    public async Task AddAsync_ValidProduct_CreatesMatchingInventory()
+    {
+        // Arrange
+        var product = new Product
+        {
+            ProductName = "Mechanical Keyboard",
+            Price = 2499,
+            StockQuantity = 18
+        };
+
+        _mockProductRepository
+            .Setup(r => r.AddAsync(product))
+            .Returns(Task.CompletedTask);
+
+        // Act
+        var result = await _productService.AddAsync(product);
+
+        // Assert
+        Assert.True(result);
+        Assert.NotNull(product.Inventory);
+        Assert.Equal(18, product.Inventory!.AvailableStock);
+    }
+
+    // Test 12: UpdateAsync keeps Product.StockQuantity and Inventory.AvailableStock synchronized
+    [Fact]
+    public async Task UpdateAsync_ExistingProduct_SynchronizesStockAndInventory()
+    {
+        // Arrange
+        var initialTime = new DateTime(2026, 12, 10, 0, 0, 0, DateTimeKind.Utc);
+        var existingProduct = new Product
+        {
+            ProductId = 1,
+            ProductName = "Old Mouse",
+            Price = 499,
+            StockQuantity = 10,
+            Inventory = new Inventory
+            {
+                InventoryId = 1,
+                ProductId = 1,
+                AvailableStock = 10,
+                ReorderLevel = 5,
+                LastUpdated = initialTime
+            }
+        };
+
+        var updatedProduct = new Product
+        {
+            ProductName = "Updated Mouse",
+            Description = "Updated",
+            Price = 599,
+            StockQuantity = 30,
+            IsActive = false
+        };
+
+        _mockProductRepository
+            .Setup(r => r.GetByIdAsync(1))
+            .ReturnsAsync(existingProduct);
+
+        _mockProductRepository
+            .Setup(r => r.UpdateAsync(existingProduct))
+            .Returns(Task.CompletedTask);
+
+        // Act
+        var result = await _productService.UpdateAsync(1, updatedProduct);
+
+        // Assert
+        Assert.True(result);
+        Assert.Equal(30, existingProduct.StockQuantity);
+        Assert.Equal(30, existingProduct.Inventory!.AvailableStock);
+        Assert.False(existingProduct.IsActive);
+    }
 }

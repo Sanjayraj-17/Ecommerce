@@ -158,4 +158,42 @@ describe('Auth Service', () => {
     expect(localStorage.getItem('userRole')).toBeNull();
   });
 
+  // Test 10: Admin role recognition
+  it('should store and recognize Admin role after login', () => {
+    const adminResponse: AuthResponse = {
+      ...mockResponse,
+      role: 'Admin',
+      token: 'admin-jwt-token'
+    };
+
+    service.login({
+      email: 'admin@example.com',
+      password: 'Password123'
+    }).subscribe();
+
+    const req = httpMock.expectOne(
+      'http://localhost:5126/api/Auth/login'
+    );
+    req.flush(adminResponse);
+
+    expect(service.getUserRole()).toBe('Admin');
+    expect(service.isLoggedIn()).toBe(true);
+  });
+
+  // Test 11: Reject blank, invalid, or expired JWT tokens
+  it('should treat expired JWT or blank token as logged out', () => {
+    localStorage.setItem('authToken', '   ');
+    expect(service.isLoggedIn()).toBe(false);
+    expect(service.getToken()).toBeNull();
+
+    const expiredPayload = btoa(JSON.stringify({ exp: Math.floor(Date.now() / 1000) - 60 }));
+    localStorage.setItem('authToken', `header.${expiredPayload}.sig`);
+    localStorage.setItem('userRole', 'Admin');
+
+    expect(service.getToken()).toBeNull();
+    expect(service.isLoggedIn()).toBe(false);
+    expect(localStorage.getItem('authToken')).toBeNull();
+    expect(localStorage.getItem('userRole')).toBeNull();
+  });
+
 });

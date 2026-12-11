@@ -49,9 +49,16 @@
 
       <!-- Product Visual -->
       <div class="product-image">
-        <span class="product-icon">🛍️</span>
+        @if (hasValidImage(product)) {
+        <img class="product-photo"
+             [src]="product.imageUrl!.trim()"
+             [alt]="product.productName"
+             (error)="onImageError(product)" />
+        } @else {
+        <span class="product-icon" aria-label="Product image fallback">🛍️</span>
+        }
 
-        @if (product.stockQuantity > 0) {
+        @if ((product.inventory?.availableStock ?? 0) > 0) {
         <span class="stock-badge available">
           In Stock
         </span>
@@ -80,7 +87,7 @@
 
           <div class="stock-section">
             <span class="stock-label">Available</span>
-            <p>{{ product.stockQuantity }} units</p>
+            <p>{{ product.inventory?.availableStock ?? 0 }} units</p>
           </div>
 
         </div>
@@ -89,8 +96,14 @@
         <button class="add-to-cart-btn"
                 type="button"
                 (click)="addToCart(product)"
-                [disabled]="product.stockQuantity <= 0">
-          {{ product.stockQuantity > 0 ? 'Add to Cart' : 'Out of Stock' }}
+                [disabled]="(product.inventory?.availableStock ?? 0) <= 0">
+
+          {{
+ (product.inventory?.availableStock ?? 0) > 0
+                  ? 'Add to Cart'
+                  : 'Out of Stock'
+          }}
+
         </button>
 
       </div>

@@ -14,13 +14,16 @@ export const roleGuard: CanActivateFn = (route, state) => {
   }
 
   // Get the user's role
-  const userRole = auth.getUserRole();
+  const userRole = auth.getUserRole()?.trim().toLowerCase();
 
   // Get the required role from route configuration
-  const requiredRole = route.data['role'];
+  const requiredRole =
+    typeof route.data?.['role'] === 'string'
+      ? route.data['role'].trim().toLowerCase()
+      : '';
 
   // Check whether the user has the required role
-  if (userRole === requiredRole) {
+  if (userRole && requiredRole && userRole === requiredRole) {
     return true;
   }
 

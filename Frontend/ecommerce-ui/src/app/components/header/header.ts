@@ -23,6 +23,7 @@ export class Header implements OnInit, OnDestroy {
   cartCount = 0;
 
   private cartSubscription?: Subscription;
+  private authSubscription?: Subscription;
 
   constructor(
     private auth: Auth,
@@ -42,7 +43,16 @@ export class Header implements OnInit, OnDestroy {
       }
     );
 
-    if (this.isLoggedIn) {
+    if (this.auth.isLoggedIn$) {
+      this.authSubscription = this.auth.isLoggedIn$.subscribe(loggedIn => {
+        if (loggedIn) {
+          this.loadCartCount();
+        } else {
+          this.cartService.resetCartCount();
+        }
+        this.cdr.markForCheck();
+      });
+    } else if (this.isLoggedIn) {
       this.loadCartCount();
     }
   }
@@ -52,9 +62,18 @@ export class Header implements OnInit, OnDestroy {
   }
 
   loadCartCount(): void {
+    if (!this.isLoggedIn) {
+      this.cartService.resetCartCount();
+      return;
+    }
+
     this.cartService.getCart().subscribe({
       error: error => {
-        console.error('Unable to load cart count:', error);
+        if (error?.status === 401) {
+          this.auth.logout();
+          this.cartService.resetCartCount();
+        }
+        console.error('Unable to load cart count:', error?.status ?? 'Unknown error');
       }
     });
   }
@@ -67,5 +86,6 @@ export class Header implements OnInit, OnDestroy {
 
   ngOnDestroy(): void {
     this.cartSubscription?.unsubscribe();
+    this.authSubscription?.unsubscribe();
   }
 }

@@ -11,4 +11,10 @@
   <a routerLink="/categories" routerLinkActive="active">
     Categories
   </a>
+
+  @if (isAdmin()) {
+    <a routerLink="/admin" routerLinkActive="active">
+      Admin Dashboard
+    </a>
+  }
 </nav>

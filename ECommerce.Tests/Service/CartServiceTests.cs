@@ -112,7 +112,12 @@ public class CartServiceTests
             Price = 599,
             StockQuantity = 25,
             IsActive = true,
-            ImageUrl = "mouse.jpg"
+            ImageUrl = "mouse.jpg",
+            Inventory = new Inventory
+            {
+                ProductId = 1,
+                AvailableStock = 25
+            }
         };
 
         var cart = new Cart
@@ -198,7 +203,12 @@ public class CartServiceTests
             ProductName = "Wireless Mouse",
             Price = 599,
             StockQuantity = 25,
-            IsActive = true
+            IsActive = true,
+            Inventory = new Inventory
+            {
+                ProductId = 1,
+                AvailableStock = 25
+            }
         };
 
         var existingItem = new CartItem
@@ -298,7 +308,12 @@ public class CartServiceTests
             ProductName = "Wireless Mouse",
             Price = 599,
             StockQuantity = 2,
-            IsActive = true
+            IsActive = true,
+            Inventory = new Inventory
+            {
+                ProductId = 1,
+                AvailableStock = 2
+            }
         };
 
         _mockProductRepository
@@ -335,7 +350,12 @@ public class CartServiceTests
             ProductName = "Wireless Mouse",
             Price = 599,
             StockQuantity = 25,
-            IsActive = true
+            IsActive = true,
+            Inventory = new Inventory
+            {
+                ProductId = 1,
+                AvailableStock = 25
+            }
         };
 
         var cartItem = new CartItem
@@ -455,7 +475,12 @@ public class CartServiceTests
             ProductId = 1,
             ProductName = "Wireless Mouse",
             Price = 599,
-            StockQuantity = 10
+            StockQuantity = 10,
+            Inventory = new Inventory
+            {
+                ProductId = 1,
+                AvailableStock = 10
+            }
         };
 
         var cartItem = new CartItem

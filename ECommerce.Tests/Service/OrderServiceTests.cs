@@ -33,7 +33,12 @@ public class OrderServiceTests
             ProductName = "Wireless Mouse",
             Price = 599,
             StockQuantity = 25,
-            IsActive = true
+            IsActive = true,
+            Inventory = new Inventory
+            {
+                ProductId = 1,
+                AvailableStock = 25
+            }
         };
 
         return new Cart
@@ -167,6 +172,7 @@ public class OrderServiceTests
         var cart = CreateSampleCart(userId);
 
         cart.CartItems.First().Product!.StockQuantity = 1;
+        cart.CartItems.First().Product!.Inventory!.AvailableStock = 1;
 
         _mockCartRepository
             .Setup(r => r.GetByUserIdAsync(userId))

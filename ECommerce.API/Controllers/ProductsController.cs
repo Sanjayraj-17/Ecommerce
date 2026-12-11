@@ -22,6 +22,12 @@ public class ProductsController : ControllerBase
     public async Task<IActionResult> GetAll()
     {
         var products = await _productService.GetAllAsync();
+
+        if (!User.IsInRole("Admin"))
+        {
+            products = products.Where(p => p.IsActive).ToList();
+        }
+
         return Ok(products);
     }
 
@@ -70,11 +76,18 @@ public class ProductsController : ControllerBase
     [HttpDelete("{id}")]
     public async Task<IActionResult> Delete(int id)
     {
-        var result = await _productService.DeleteAsync(id);
+        try
+        {
+            var result = await _productService.DeleteAsync(id);
 
-        if (!result)
-            return NotFound("Product not found.");
+            if (!result)
+                return NotFound("Product not found.");
 
-        return Ok("Product deleted successfully.");
+            return Ok("Product deleted successfully.");
+        }
+        catch (InvalidOperationException ex)
+        {
+            return Conflict(ex.Message);
+        }
     }
 }

@@ -15,6 +15,7 @@ export class Products implements OnInit {
   readonly products = signal<Product[]>([]);
   readonly loading = signal(false);
   readonly errorMessage = signal('');
+  readonly failedImageIds = signal<Set<number>>(new Set());
 
   constructor(
     private productService: ProductService,
@@ -28,11 +29,12 @@ export class Products implements OnInit {
   loadProducts(): void {
     this.loading.set(true);
     this.errorMessage.set('');
+    this.failedImageIds.set(new Set());
 
     this.productService.getProducts().pipe(
       finalize(() => this.loading.set(false)),
     ).subscribe({
-      next: (data) => this.products.set(data),
+      next: (data) => this.products.set(data.filter(product => product.isActive)),
       error: (error: HttpErrorResponse) => {
         this.errorMessage.set(error.status === 0
           ? 'Unable to reach the products API. Check the API connection and CORS configuration, then retry.'
@@ -40,6 +42,31 @@ export class Products implements OnInit {
       }
     });
 
+  }
+
+  hasValidImage(product: Product): boolean {
+    const url = product.imageUrl?.trim();
+    if (!url) {
+      return false;
+    }
+
+    if (product.productId !== undefined && this.failedImageIds().has(product.productId)) {
+      return false;
+    }
+
+    return true;
+  }
+
+  onImageError(product: Product): void {
+    if (product.productId === undefined) {
+      return;
+    }
+
+    this.failedImageIds.update(ids => {
+      const next = new Set(ids);
+      next.add(product.productId!);
+      return next;
+    });
   }
   addToCart(product: Product): void {
     if (!product.productId) {

@@ -2,13 +2,25 @@
 import { Injectable } from '@angular/core';
 import { HttpClient } from '@angular/common/http';
 import { Observable } from 'rxjs';
+import { Category } from './category';
+
+export interface Inventory {
+  inventoryId: number;
+  productId: number;
+  availableStock: number;
+  reorderLevel: number;
+  lastUpdated: string;
+}
 
 export interface Product {
   productId?: number;
   productName: string;
   description: string;
   price: number;
-  stockQuantity: number;
+  stockQuantity?: number;
+  categoryId?: number | null;
+  category?: Category | null;
+  inventory?: Inventory | null;
   imageUrl?: string;
   isActive: boolean;
   createdAt?: string;

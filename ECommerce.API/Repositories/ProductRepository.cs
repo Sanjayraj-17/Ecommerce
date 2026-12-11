@@ -19,6 +19,7 @@ public class ProductRepository : IProductRepository
     {
         return await _context.Products
             .Include(p => p.Category)
+            .Include(p => p.Inventory)
             .ToListAsync();
     }
 
@@ -26,6 +27,7 @@ public class ProductRepository : IProductRepository
     {
         return await _context.Products
             .Include(p => p.Category)
+            .Include(p => p.Inventory)
             .FirstOrDefaultAsync(p => p.ProductId == id);
     }
 
@@ -43,7 +45,15 @@ public class ProductRepository : IProductRepository
 
     public async Task DeleteAsync(Product product)
     {
-        _context.Products.Remove(product);
-        await _context.SaveChangesAsync();
+        try
+        {
+            _context.Products.Remove(product);
+            await _context.SaveChangesAsync();
+        }
+        catch (DbUpdateException)
+        {
+            throw new InvalidOperationException(
+                "Cannot delete product because it is referenced by existing orders or cart items.");
+        }
     }
 }

@@ -30,6 +30,7 @@ public class ProductService : IProductService
 
     public async Task<bool> AddAsync(Product product)
     {
+        // 1. Validate product details
         if (string.IsNullOrWhiteSpace(product.ProductName) ||
             product.Price <= 0 ||
             product.StockQuantity < 0)
@@ -37,7 +38,7 @@ public class ProductService : IProductService
             return false;
         }
 
-        // Validate category if one is provided
+        // 2. Validate category if one is provided
         if (product.CategoryId.HasValue)
         {
             var category = await _categoryRepository
@@ -47,17 +48,29 @@ public class ProductService : IProductService
                 return false;
         }
 
+        // 3. Create Inventory for the new product
+        product.Inventory = new Inventory
+        {
+            AvailableStock = product.StockQuantity,
+            ReorderLevel = 5,
+            LastUpdated = DateTime.UtcNow
+        };
+
+        // 4. Save product and its related Inventory
         await _repository.AddAsync(product);
+
         return true;
     }
 
     public async Task<bool> UpdateAsync(int id, Product product)
     {
+        // 1. Find existing product
         var existingProduct = await _repository.GetByIdAsync(id);
 
         if (existingProduct == null)
             return false;
 
+        // 2. Validate product details
         if (string.IsNullOrWhiteSpace(product.ProductName) ||
             product.Price <= 0 ||
             product.StockQuantity < 0)
@@ -65,7 +78,7 @@ public class ProductService : IProductService
             return false;
         }
 
-        // Validate category if one is provided
+        // 3. Validate category if one is provided
         if (product.CategoryId.HasValue)
         {
             var category = await _categoryRepository
@@ -75,6 +88,7 @@ public class ProductService : IProductService
                 return false;
         }
 
+        // 4. Update product details
         existingProduct.ProductName = product.ProductName;
         existingProduct.Description = product.Description;
         existingProduct.Price = product.Price;
@@ -83,7 +97,25 @@ public class ProductService : IProductService
         existingProduct.IsActive = product.IsActive;
         existingProduct.CategoryId = product.CategoryId;
 
+        // 5. Keep Product and Inventory stock synchronized
+        if (existingProduct.Inventory == null)
+        {
+            existingProduct.Inventory = new Inventory
+            {
+                AvailableStock = product.StockQuantity,
+                ReorderLevel = 5,
+                LastUpdated = DateTime.UtcNow
+            };
+        }
+        else if (existingProduct.Inventory.AvailableStock != product.StockQuantity)
+        {
+            existingProduct.Inventory.AvailableStock = product.StockQuantity;
+            existingProduct.Inventory.LastUpdated = DateTime.UtcNow;
+        }
+
+        // 6. Save changes
         await _repository.UpdateAsync(existingProduct);
+
         return true;
     }
 
@@ -95,6 +127,7 @@ public class ProductService : IProductService
             return false;
 
         await _repository.DeleteAsync(product);
+
         return true;
     }
 }

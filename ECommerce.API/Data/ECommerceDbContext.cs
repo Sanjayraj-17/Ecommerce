@@ -30,6 +30,8 @@ public class ECommerceDbContext : DbContext
 
     public DbSet<Payment> Payments { get; set; }
 
+    public DbSet<Inventory> Inventories { get; set; }
+
     protected override void OnModelCreating(ModelBuilder modelBuilder)
     {
         base.OnModelCreating(modelBuilder);
@@ -249,6 +251,33 @@ public class ECommerceDbContext : DbContext
                   .WithOne(o => o.Payment)
                   .HasForeignKey<Payment>(p => p.OrderId)
                   .OnDelete(DeleteBehavior.Cascade);
+        });
+
+        // Inventory table configuration
+        modelBuilder.Entity<Inventory>(entity =>
+        {
+            entity.HasKey(i => i.InventoryId);
+
+            entity.Property(i => i.AvailableStock)
+                  .IsRequired();
+
+            entity.Property(i => i.ReorderLevel)
+                  .HasDefaultValue(5)
+                  .IsRequired();
+
+            entity.Property(i => i.LastUpdated)
+                  .HasDefaultValueSql("SYSDATETIME()");
+
+            // One Product has one Inventory record
+            entity.HasOne(i => i.Product)
+                  .WithOne(p => p.Inventory)
+                  .HasForeignKey<Inventory>(i => i.ProductId)
+                  .IsRequired()
+                  .OnDelete(DeleteBehavior.Cascade);
+
+            // Ensure one Inventory record per Product
+            entity.HasIndex(i => i.ProductId)
+                  .IsUnique();
         });
     }
 }
