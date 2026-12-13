@@ -37,7 +37,7 @@ public class ProductsController : ControllerBase
     {
         var product = await _productService.GetByIdAsync(id);
 
-        if (product == null)
+        if (product == null || (!product.IsActive && !User.IsInRole("Admin")))
             return NotFound("Product not found.");
 
         return Ok(product);

@@ -100,4 +100,48 @@ describe('Login', () => {
 
     expect(navigateSpy).toHaveBeenCalledWith('/');
   });
+
+  it('prevents empty submission and handles invalid credentials with friendly error', () => {
+    component.onSubmit();
+    expect(component.loginForm.invalid).toBe(true);
+    httpMock.expectNone('http://localhost:5126/api/Auth/login');
+
+    component.loginForm.setValue({
+      email: '  priya@example.com  ',
+      password: 'WrongPassword'
+    });
+    component.onSubmit();
+
+    const req = httpMock.expectOne('http://localhost:5126/api/Auth/login');
+    expect(req.request.body).toEqual({
+      email: 'priya@example.com',
+      password: 'WrongPassword'
+    });
+    req.flush({ message: 'Invalid email or password.' }, { status: 401, statusText: 'Unauthorized' });
+
+    expect(component.isLoading).toBe(false);
+    expect(component.errorMessage).toBe('Invalid email or password.');
+  });
+
+  it('ignores external returnUrl values and redirects safely', () => {
+    const navigateSpy = vi.spyOn(router, 'navigateByUrl').mockResolvedValue(true);
+    queryParams = { returnUrl: '//evil.example.com' };
+
+    component.loginForm.setValue({
+      email: 'priya@example.com',
+      password: 'Password123'
+    });
+    component.onSubmit();
+
+    httpMock.expectOne('http://localhost:5126/api/Auth/login').flush({
+      userId: 2,
+      fullName: 'Priya',
+      email: 'priya@example.com',
+      role: 'Customer',
+      token: 'customer-jwt-token',
+      expiresAt: '2026-12-12T12:00:00Z'
+    });
+
+    expect(navigateSpy).toHaveBeenCalledWith('/');
+  });
 });

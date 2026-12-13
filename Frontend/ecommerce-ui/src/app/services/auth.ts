@@ -90,6 +90,10 @@ export class Auth {
 
     if (this.isJwtExpired(token)) {
       this.clearAuthStorage();
+      if (this.isLoggedInSubject.value || this.userRoleSubject.value !== null) {
+        this.isLoggedInSubject.next(false);
+        this.userRoleSubject.next(null);
+      }
       return null;
     }
 

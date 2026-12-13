@@ -19,6 +19,23 @@
   p {
     color: #64748b;
     font-size: 15px;
+    margin-bottom: 14px;
+  }
+
+  .back-link {
+    display: inline-block;
+    padding: 8px 14px;
+    border-radius: 8px;
+    border: 1px solid #cbd5e1;
+    background: #ffffff;
+    color: #1e293b;
+    font-size: 13px;
+    font-weight: 600;
+    text-decoration: none;
+
+    &:hover {
+      background: #f1f5f9;
+    }
   }
 }
 

@@ -20,15 +20,33 @@ export class Products implements OnInit, OnDestroy {
 
   readonly allProducts = signal<Product[]>([]);
   readonly searchQuery = signal('');
+  readonly selectedCategoryId = signal<number | null>(null);
+  readonly selectedCategoryName = signal('');
   readonly products = computed(() => {
     const query = this.searchQuery().trim().toLowerCase();
-    const list = this.allProducts();
+    const categoryId = this.selectedCategoryId();
+    const categoryName = this.selectedCategoryName().trim().toLowerCase();
+    let list = this.allProducts();
+
+    if (categoryId !== null) {
+      list = list.filter(product =>
+        product.categoryId === categoryId ||
+        product.category?.categoryId === categoryId
+      );
+    } else if (categoryName) {
+      list = list.filter(product =>
+        (product.category?.categoryName ?? '').trim().toLowerCase() === categoryName
+      );
+    }
+
     if (!query) {
       return list;
     }
+
     return list.filter(product =>
       product.productName.toLowerCase().includes(query) ||
-      (product.description ?? '').toLowerCase().includes(query)
+      (product.description ?? '').toLowerCase().includes(query) ||
+      (product.category?.categoryName ?? '').toLowerCase().includes(query)
     );
   });
 
@@ -48,6 +66,15 @@ export class Products implements OnInit, OnDestroy {
     if (this.route?.queryParams) {
       this.querySubscription = this.route.queryParams.subscribe(params => {
         this.searchQuery.set(String(params['q'] ?? ''));
+        const rawCategoryId = params['categoryId'];
+        const parsedCategoryId =
+          rawCategoryId !== undefined && rawCategoryId !== null && rawCategoryId !== ''
+            ? Number(rawCategoryId)
+            : null;
+        this.selectedCategoryId.set(
+          parsedCategoryId !== null && Number.isFinite(parsedCategoryId) ? parsedCategoryId : null
+        );
+        this.selectedCategoryName.set(String(params['category'] ?? ''));
       });
     }
 
@@ -74,12 +101,23 @@ export class Products implements OnInit, OnDestroy {
 
   clearSearch(): void {
     this.searchQuery.set('');
+    this.selectedCategoryId.set(null);
+    this.selectedCategoryName.set('');
     this.router?.navigate(['/products']);
   }
 
   hasValidImage(product: Product): boolean {
     const url = product.imageUrl?.trim();
     if (!url) {
+      return false;
+    }
+
+    const isSafeUrl =
+      url.startsWith('https://') ||
+      url.startsWith('http://') ||
+      url.startsWith('/') ||
+      url.startsWith('data:image/');
+    if (!isSafeUrl) {
       return false;
     }
 

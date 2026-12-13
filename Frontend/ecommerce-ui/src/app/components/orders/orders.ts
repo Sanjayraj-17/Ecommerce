@@ -1,6 +1,7 @@
 
-import { Component, OnInit, ChangeDetectorRef } from '@angular/core';
+import { Component, OnInit, ChangeDetectorRef, inject } from '@angular/core';
 import { CommonModule } from '@angular/common';
+import { Router } from '@angular/router';
 import { finalize } from 'rxjs';
 import { OrderService, Order } from '../../services/order';
 import { getFriendlyErrorMessage } from '../../utils/http-error';
@@ -13,6 +14,7 @@ import { getFriendlyErrorMessage } from '../../utils/http-error';
   styleUrl: './orders.scss',
 })
 export class Orders implements OnInit {
+  private readonly router = inject(Router, { optional: true });
 
   orders: Order[] = [];
   isLoading = false;
@@ -25,6 +27,10 @@ export class Orders implements OnInit {
 
   ngOnInit(): void {
     this.loadOrders();
+  }
+
+  browseProducts(): void {
+    this.router?.navigate(['/products']);
   }
 
   loadOrders(): void {

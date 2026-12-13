@@ -196,4 +196,30 @@ describe('Auth Service', () => {
     expect(localStorage.getItem('userRole')).toBeNull();
   });
 
+  // Test 12: Emits logged-out observables when an active session expires
+  it('should emit false/null on auth observables when stored JWT expires', () => {
+    const loggedInStates: boolean[] = [];
+    const roleStates: Array<string | null> = [];
+    service.isLoggedIn$.subscribe(v => loggedInStates.push(v));
+    service.userRole$.subscribe(v => roleStates.push(v));
+
+    service.login({
+      email: 'admin@example.com',
+      password: 'Password123'
+    }).subscribe();
+
+    httpMock.expectOne('http://localhost:5126/api/Auth/login').flush({
+      ...mockResponse,
+      role: 'Admin',
+      token: 'valid-token'
+    });
+
+    const expiredPayload = btoa(JSON.stringify({ exp: Math.floor(Date.now() / 1000) - 10 }));
+    localStorage.setItem('authToken', `header.${expiredPayload}.sig`);
+
+    expect(service.isLoggedIn()).toBe(false);
+    expect(loggedInStates[loggedInStates.length - 1]).toBe(false);
+    expect(roleStates[roleStates.length - 1]).toBeNull();
+  });
+
 });

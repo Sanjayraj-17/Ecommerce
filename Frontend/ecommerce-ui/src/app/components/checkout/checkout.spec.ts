@@ -84,4 +84,23 @@ describe('Checkout', () => {
     expect(component.isLoading).toBe(false);
     expect(component.errorMessage).toBe('Insufficient stock for Wireless Mouse.');
   });
+
+  it('rejects whitespace-only shipping addresses and handles empty-cart backend errors', () => {
+    component.shippingAddress = '            ';
+    component.placeOrder();
+
+    expect(component.errorMessage).toBe('Please enter your shipping address.');
+    httpMock.expectNone(orderUrl);
+
+    component.shippingAddress = '123 Anna Nagar, Chennai 600040';
+    component.placeOrder();
+
+    httpMock.expectOne(orderUrl).flush(
+      { message: 'Your cart is empty.' },
+      { status: 400, statusText: 'Bad Request' }
+    );
+
+    expect(component.isLoading).toBe(false);
+    expect(component.errorMessage).toBe('Your cart is empty.');
+  });
 });

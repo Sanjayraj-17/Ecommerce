@@ -78,6 +78,7 @@
   display: flex;
   justify-content: space-between;
   align-items: center;
+  flex-wrap: wrap;
   gap: 12px;
 
   button {
@@ -158,6 +159,7 @@
 
 .form-actions {
   display: flex;
+  flex-wrap: wrap;
   gap: 10px;
   margin-top: 18px;
 }
@@ -192,6 +194,7 @@
 
 .products-table {
   width: 100%;
+  min-width: 760px;
   border-collapse: collapse;
   text-align: left;
 

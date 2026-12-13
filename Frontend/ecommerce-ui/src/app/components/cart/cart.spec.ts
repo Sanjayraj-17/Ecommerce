@@ -96,4 +96,27 @@ describe('CartComponent', () => {
     expect(component.isLoading).toBe(false);
     expect(component.errorMessage).toBe('');
   });
+
+  it('does not decrement below 1 and surfaces insufficient stock error cleanly', () => {
+    const singleItemCart = {
+      ...sampleCart,
+      items: [{ ...sampleCart.items[0], quantity: 1 }],
+      totalItems: 1,
+      totalAmount: 599
+    };
+
+    httpMock.expectOne(cartUrl).flush(singleItemCart);
+    fixture.detectChanges();
+
+    component.decreaseQuantity(singleItemCart.items[0]);
+    httpMock.expectNone(`${cartUrl}/items/10`);
+
+    component.increaseQuantity(singleItemCart.items[0]);
+    const putReq = httpMock.expectOne(`${cartUrl}/items/10`);
+    putReq.flush({ message: 'Insufficient product stock.' }, { status: 400, statusText: 'Bad Request' });
+    fixture.detectChanges();
+
+    expect(component.isUpdating).toBe(false);
+    expect(component.errorMessage).toBe('Insufficient product stock.');
+  });
 });

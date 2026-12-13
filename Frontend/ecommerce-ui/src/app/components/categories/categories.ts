@@ -1,7 +1,8 @@
 
-import { Component, OnDestroy, OnInit, signal } from '@angular/core';
+import { Component, OnDestroy, OnInit, inject, signal } from '@angular/core';
 import { HttpErrorResponse } from '@angular/common/http';
 import { FormsModule } from '@angular/forms';
+import { Router } from '@angular/router';
 import { Subscription, finalize } from 'rxjs';
 import { Auth } from '../../services/auth';
 import { Category, CategoryService } from '../../services/category';
@@ -15,12 +16,14 @@ import { getFriendlyErrorMessage } from '../../utils/http-error';
   templateUrl: './categories.html',
 })
 export class Categories implements OnInit, OnDestroy {
+  private readonly router = inject(Router, { optional: true });
 
   // Stores category data
   readonly categories = signal<Category[]>([]);
 
-  // Tracks loading status
+  // Tracks loading and mutation status
   readonly loading = signal(false);
+  readonly submitting = signal(false);
 
   // Tracks whether current user has Admin role
   readonly isAdmin = signal(false);
@@ -96,7 +99,7 @@ export class Categories implements OnInit, OnDestroy {
 
   // Add a new category or update an existing one
   addCategory(): void {
-    if (!this.isAdmin() || this.loading()) {
+    if (!this.isAdmin() || this.loading() || this.submitting()) {
       return;
     }
 
@@ -108,12 +111,27 @@ export class Categories implements OnInit, OnDestroy {
       return;
     }
 
+    if (name.length < 2) {
+      this.errorMessage.set('Category name must be at least 2 characters.');
+      return;
+    }
+
+    if (name.length > 100) {
+      this.errorMessage.set('Category name cannot exceed 100 characters.');
+      return;
+    }
+
+    if (description.length > 500) {
+      this.errorMessage.set('Category description cannot exceed 500 characters.');
+      return;
+    }
+
     const category: Category = {
       categoryName: name,
       description: description || undefined
     };
 
-    this.loading.set(true);
+    this.submitting.set(true);
     this.errorMessage.set('');
     this.successMessage.set('');
 
@@ -124,7 +142,7 @@ export class Categories implements OnInit, OnDestroy {
       : this.categoryService.addCategory(category);
 
     request.pipe(
-      finalize(() => this.loading.set(false))
+      finalize(() => this.submitting.set(false))
     ).subscribe({
       next: () => {
         this.successMessage.set(
@@ -143,10 +161,21 @@ export class Categories implements OnInit, OnDestroy {
             ? 'You are not authorized to manage categories.'
             : error.status === 409
               ? 'This category already exists.'
-              : error.status === 0
-                ? 'Unable to connect to the API.'
-                : `Operation failed (HTTP ${error.status}).`
+              : getFriendlyErrorMessage(error, 'Operation failed. Please try again.')
         );
+      }
+    });
+  }
+
+  browseCategory(category: Category): void {
+    if (!this.router) {
+      return;
+    }
+
+    this.router.navigate(['/products'], {
+      queryParams: {
+        categoryId: category.categoryId,
+        category: category.categoryName
       }
     });
   }
@@ -167,7 +196,7 @@ export class Categories implements OnInit, OnDestroy {
 
   // Delete a category
   deleteCategory(id: number): void {
-    if (!this.isAdmin() || this.loading()) {
+    if (!this.isAdmin() || this.loading() || this.submitting()) {
       return;
     }
 
@@ -179,12 +208,12 @@ export class Categories implements OnInit, OnDestroy {
       return;
     }
 
-    this.loading.set(true);
+    this.submitting.set(true);
     this.errorMessage.set('');
     this.successMessage.set('');
 
     this.categoryService.deleteCategory(id).pipe(
-      finalize(() => this.loading.set(false))
+      finalize(() => this.submitting.set(false))
     ).subscribe({
       next: () => {
         this.successMessage.set('Category deleted successfully!');
@@ -200,9 +229,7 @@ export class Categories implements OnInit, OnDestroy {
         this.errorMessage.set(
           error.status === 401 || error.status === 403
             ? 'You are not authorized to delete categories.'
-            : error.status === 0
-              ? 'Unable to connect to the API.'
-              : `Unable to delete category (HTTP ${error.status}).`
+            : getFriendlyErrorMessage(error, 'Unable to delete category. Please try again.')
         );
       }
     });

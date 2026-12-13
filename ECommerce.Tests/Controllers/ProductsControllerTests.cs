@@ -128,4 +128,47 @@ public class ProductsControllerTests
         var conflict = Assert.IsType<ConflictObjectResult>(result);
         Assert.Contains("referenced", conflict.Value?.ToString());
     }
+
+    [Fact]
+    public async Task GetById_NonAdmin_InactiveProduct_ReturnsNotFound()
+    {
+        SetUserRole("Customer");
+        _mockProductService
+            .Setup(s => s.GetByIdAsync(2))
+            .ReturnsAsync(new Product { ProductId = 2, ProductName = "Hidden", IsActive = false });
+
+        var result = await _controller.GetById(2);
+
+        Assert.IsType<NotFoundObjectResult>(result);
+    }
+
+    [Fact]
+    public async Task GetById_Admin_InactiveProduct_ReturnsOk()
+    {
+        SetUserRole("Admin");
+        _mockProductService
+            .Setup(s => s.GetByIdAsync(2))
+            .ReturnsAsync(new Product { ProductId = 2, ProductName = "Hidden", IsActive = false });
+
+        var result = await _controller.GetById(2) as OkObjectResult;
+
+        Assert.NotNull(result);
+        var returned = Assert.IsType<Product>(result!.Value);
+        Assert.Equal("Hidden", returned.ProductName);
+    }
+
+    [Fact]
+    public async Task GetById_Customer_ActiveProduct_ReturnsOk()
+    {
+        SetUserRole("Customer");
+        _mockProductService
+            .Setup(s => s.GetByIdAsync(1))
+            .ReturnsAsync(new Product { ProductId = 1, ProductName = "Visible", IsActive = true });
+
+        var result = await _controller.GetById(1) as OkObjectResult;
+
+        Assert.NotNull(result);
+        var returned = Assert.IsType<Product>(result!.Value);
+        Assert.Equal("Visible", returned.ProductName);
+    }
 }

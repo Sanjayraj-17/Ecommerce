@@ -44,7 +44,20 @@ export class Login {
       return;
     }
 
+    const trimmedEmail = String(this.loginForm.get('email')?.value ?? '').trim();
+    if (trimmedEmail !== this.loginForm.get('email')?.value) {
+      this.loginForm.patchValue({ email: trimmedEmail });
+    }
+
     if (this.loginForm.invalid) {
+      this.loginForm.markAllAsTouched();
+      return;
+    }
+
+    const email = String(this.loginForm.value.email ?? '').trim();
+    const password = String(this.loginForm.value.password ?? '');
+
+    if (!email || !password) {
       this.loginForm.markAllAsTouched();
       return;
     }
@@ -53,7 +66,7 @@ export class Login {
     this.successMessage = '';
     this.isLoading = true;
 
-    this.auth.login(this.loginForm.value).pipe(
+    this.auth.login({ email, password }).pipe(
       finalize(() => {
         this.isLoading = false;
       })
@@ -61,9 +74,15 @@ export class Login {
       next: (response) => {
         this.successMessage = `Welcome ${response.fullName}!`;
 
-        // Get the originally requested page
-        const returnUrl =
+        // Get the originally requested internal page
+        const rawReturnUrl =
           this.route.snapshot.queryParams['returnUrl'];
+        const returnUrl =
+          typeof rawReturnUrl === 'string' &&
+          rawReturnUrl.startsWith('/') &&
+          !rawReturnUrl.startsWith('//')
+            ? rawReturnUrl
+            : null;
         const isAdmin =
           response.role?.trim().toLowerCase() === 'admin';
 

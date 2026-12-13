@@ -24,12 +24,12 @@
              [value]="description()"
              (input)="description.set($any($event.target).value)" />
 
-      <button type="submit" [disabled]="loading()">
-        {{ editingCategoryId() !== null ? 'Update Category' : 'Add Category' }}
+      <button type="submit" [disabled]="loading() || submitting()">
+        {{ submitting() ? 'Saving...' : (editingCategoryId() !== null ? 'Update Category' : 'Add Category') }}
       </button>
 
       @if (editingCategoryId() !== null) {
-      <button type="button" (click)="resetForm()">
+      <button type="button" (click)="resetForm()" [disabled]="submitting()">
         Cancel
       </button>
       }
@@ -61,20 +61,27 @@
     <ul>
       @for (category of categories(); track category.categoryId) {
       <li>
-        <div>
+        <div class="category-info">
           <h3>{{ category.categoryName }}</h3>
           <p>{{ category.description || 'No description' }}</p>
+          <button type="button"
+                  class="browse-btn"
+                  (click)="browseCategory(category)">
+            Browse Products →
+          </button>
         </div>
 
         @if (isAdmin()) {
         <div class="actions">
           <button type="button"
+                  [disabled]="submitting()"
                   (click)="editCategory(category)">
             Edit
           </button>
 
           <button type="button"
                   class="delete-btn"
+                  [disabled]="submitting()"
                   (click)="deleteCategory(category.categoryId!)">
             Delete
           </button>

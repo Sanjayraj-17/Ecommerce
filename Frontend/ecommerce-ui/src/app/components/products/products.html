@@ -28,11 +28,21 @@
   </div>
   }
 
-  <!-- Search Filter Banner -->
-  @if (searchQuery().trim()) {
+  <!-- Search / Category Filter Banner -->
+  @if (searchQuery().trim() || selectedCategoryId() !== null || selectedCategoryName().trim()) {
   <div class="search-banner">
-    <span>Showing results for "{{ searchQuery().trim() }}"</span>
-    <button type="button" (click)="clearSearch()">Clear Search</button>
+    <span>
+      @if (selectedCategoryName().trim() && searchQuery().trim()) {
+        Showing results for "{{ searchQuery().trim() }}" in {{ selectedCategoryName().trim() }}
+      } @else if (selectedCategoryName().trim()) {
+        Showing products in "{{ selectedCategoryName().trim() }}"
+      } @else if (selectedCategoryId() !== null) {
+        Showing filtered category products
+      } @else {
+        Showing results for "{{ searchQuery().trim() }}"
+      }
+    </span>
+    <button type="button" (click)="clearSearch()">Clear Filter</button>
   </div>
   }
 
@@ -57,8 +67,8 @@
   @else if (products().length === 0) {
   <div class="status-message empty">
     <h2>No Products Available</h2>
-    @if (searchQuery().trim()) {
-    <p>No products matched "{{ searchQuery().trim() }}".</p>
+    @if (searchQuery().trim() || selectedCategoryId() !== null || selectedCategoryName().trim()) {
+    <p>No products matched the current filter.</p>
     <button type="button" (click)="clearSearch()">Show All Products</button>
     } @else {
     <p>New products will appear here soon.</p>

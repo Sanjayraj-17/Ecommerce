@@ -210,4 +210,39 @@ describe('Products', () => {
     expect(component.addingProductId()).toBeNull();
     expect(component.actionMessage()).toContain('Mechanical Keyboard added to cart');
   });
+
+  // Test 8: Category filtering, unsafe URL fallback, and addToCart error handling
+  it('filters by categoryId, rejects unsafe image URLs, and handles addToCart errors', () => {
+    const fashionProduct: Product = {
+      ...product,
+      productId: 3,
+      productName: 'Denim Jeans',
+      categoryId: 3,
+      category: { categoryId: 3, categoryName: 'Fashion' },
+      imageUrl: 'javascript:alert(1)'
+    };
+
+    httpTestingController.expectOne(apiUrl).flush([
+      { ...product, categoryId: 2, category: { categoryId: 2, categoryName: 'Electronics' } },
+      fashionProduct
+    ]);
+    fixture.detectChanges();
+
+    component.selectedCategoryId.set(3);
+    component.selectedCategoryName.set('Fashion');
+    fixture.detectChanges();
+
+    expect(component.products().length).toBe(1);
+    expect(component.products()[0].productName).toBe('Denim Jeans');
+    expect(fixture.nativeElement.querySelectorAll('img.product-photo').length).toBe(0);
+    expect(fixture.nativeElement.querySelectorAll('.product-icon').length).toBe(1);
+
+    component.addToCart(fashionProduct);
+    const addReq = httpTestingController.expectOne('http://localhost:5126/api/Cart/items');
+    addReq.flush({ message: 'Insufficient product stock.' }, { status: 400, statusText: 'Bad Request' });
+    fixture.detectChanges();
+
+    expect(component.addingProductId()).toBeNull();
+    expect(component.actionError()).toBe('Insufficient product stock.');
+  });
 });

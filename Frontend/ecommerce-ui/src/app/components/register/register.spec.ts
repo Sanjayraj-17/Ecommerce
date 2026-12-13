@@ -95,4 +95,16 @@ describe('Register', () => {
     expect(component.isLoading).toBe(false);
     expect(component.errorMessage).toBe('This email is already registered.');
   });
+
+  it('rejects whitespace-only full name without calling registration API', () => {
+    component.registerForm.setValue({
+      fullName: '   ',
+      email: 'priya@example.com',
+      password: 'Password@123'
+    });
+    component.onSubmit();
+
+    expect(component.registerForm.invalid).toBe(true);
+    httpMock.expectNone(registerUrl);
+  });
 });

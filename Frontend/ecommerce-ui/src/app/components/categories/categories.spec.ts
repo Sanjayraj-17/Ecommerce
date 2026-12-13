@@ -151,4 +151,14 @@ describe('Categories', () => {
     expect(component.isAdmin()).toBe(false);
     expect(fixture.nativeElement.querySelector('.category-form')).toBeNull();
   });
+
+  it('validates minimum category name length before submitting', async () => {
+    await setupComponent('admin-jwt-token', 'Admin');
+
+    component.categoryName.set('A');
+    component.addCategory();
+
+    expect(component.errorMessage()).toContain('at least 2 characters');
+    httpMock.expectNone(req => req.method === 'POST');
+  });
 });

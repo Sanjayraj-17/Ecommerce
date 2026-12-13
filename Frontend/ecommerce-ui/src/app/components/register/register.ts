@@ -58,8 +58,25 @@ export class Register {
       return;
     }
 
+    const trimmedFullName = String(this.registerForm.get('fullName')?.value ?? '').trim();
+    const trimmedEmail = String(this.registerForm.get('email')?.value ?? '').trim();
+    this.registerForm.patchValue({
+      fullName: trimmedFullName,
+      email: trimmedEmail
+    });
+
     if (this.registerForm.invalid) {
       this.registerForm.markAllAsTouched();
+      return;
+    }
+
+    const fullName = String(this.registerForm.value.fullName ?? '').trim();
+    const email = String(this.registerForm.value.email ?? '').trim();
+    const password = String(this.registerForm.value.password ?? '');
+
+    if (fullName.length < 3 || fullName.length > 100 || !email || password.length < 8) {
+      this.registerForm.markAllAsTouched();
+      this.errorMessage = 'Please provide a valid full name (at least 3 characters), email, and password.';
       return;
     }
 
@@ -67,7 +84,7 @@ export class Register {
     this.successMessage = '';
     this.isLoading = true;
 
-    this.auth.register(this.registerForm.value).pipe(
+    this.auth.register({ fullName, email, password }).pipe(
       finalize(() => {
         this.isLoading = false;
       })
