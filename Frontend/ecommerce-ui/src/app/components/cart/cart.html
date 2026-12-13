@@ -4,11 +4,14 @@
   <h1>Shopping Cart</h1>
 
   @if (isLoading) {
-  <div class="loading">Loading your cart...</div>
+  <div class="loading" role="status">Loading your cart...</div>
   }
 
   @if (errorMessage) {
-  <div class="error">{{ errorMessage }}</div>
+  <div class="error" role="alert">
+    <span>{{ errorMessage }}</span>
+    <button type="button" (click)="loadCart()">Retry</button>
+  </div>
   }
 
   @if (!isLoading && cart) {
@@ -34,15 +37,18 @@
       <div class="quantity-controls">
 
         <button type="button"
+                aria-label="Decrease quantity"
                 (click)="decreaseQuantity(item)"
-                [disabled]="item.quantity <= 1">
+                [disabled]="item.quantity <= 1 || isUpdating">
           -
         </button>
 
         <span>{{ item.quantity }}</span>
 
         <button type="button"
-                (click)="increaseQuantity(item)">
+                aria-label="Increase quantity"
+                (click)="increaseQuantity(item)"
+                [disabled]="isUpdating">
           +
         </button>
 
@@ -52,6 +58,7 @@
 
       <button type="button"
               class="remove-btn"
+              [disabled]="isUpdating"
               (click)="removeItem(item.cartItemId)">
         Remove
       </button>

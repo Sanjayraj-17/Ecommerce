@@ -2,6 +2,7 @@
 import { Injectable } from '@angular/core';
 import { HttpClient } from '@angular/common/http';
 import { Observable } from 'rxjs';
+import { API_BASE_URL } from '../config/api.config';
 
 export interface CreateOrderRequest {
   shippingAddress: string;
@@ -33,7 +34,7 @@ export interface Order {
 })
 export class OrderService {
 
-  private apiUrl = 'http://localhost:5126/api/Order';
+  private apiUrl = `${API_BASE_URL}/Order`;
 
   constructor(private http: HttpClient) { }
 

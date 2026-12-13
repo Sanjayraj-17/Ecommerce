@@ -5,22 +5,23 @@ import {
   OnDestroy,
   ChangeDetectorRef
 } from '@angular/core';
-
+import { FormsModule } from '@angular/forms';
 import { Router, RouterLink } from '@angular/router';
-import { Subscription } from 'rxjs';
+import { Subscription, distinctUntilChanged } from 'rxjs';
 import { Auth } from '../../services/auth';
 import { CartService } from '../../services/cart';
 
 @Component({
   selector: 'app-header',
   standalone: true,
-  imports: [RouterLink],
+  imports: [RouterLink, FormsModule],
   templateUrl: './header.html',
   styleUrl: './header.scss',
 })
 export class Header implements OnInit, OnDestroy {
 
   cartCount = 0;
+  searchQuery = '';
 
   private cartSubscription?: Subscription;
   private authSubscription?: Subscription;
@@ -44,14 +45,16 @@ export class Header implements OnInit, OnDestroy {
     );
 
     if (this.auth.isLoggedIn$) {
-      this.authSubscription = this.auth.isLoggedIn$.subscribe(loggedIn => {
-        if (loggedIn) {
-          this.loadCartCount();
-        } else {
-          this.cartService.resetCartCount();
-        }
-        this.cdr.markForCheck();
-      });
+      this.authSubscription = this.auth.isLoggedIn$
+        .pipe(distinctUntilChanged())
+        .subscribe(loggedIn => {
+          if (loggedIn) {
+            this.loadCartCount();
+          } else {
+            this.cartService.resetCartCount();
+          }
+          this.cdr.markForCheck();
+        });
     } else if (this.isLoggedIn) {
       this.loadCartCount();
     }
@@ -59,6 +62,13 @@ export class Header implements OnInit, OnDestroy {
 
   get isLoggedIn(): boolean {
     return this.auth.isLoggedIn();
+  }
+
+  onSearch(): void {
+    const query = this.searchQuery.trim();
+    this.router.navigate(['/products'], {
+      queryParams: query ? { q: query } : {}
+    });
   }
 
   loadCartCount(): void {

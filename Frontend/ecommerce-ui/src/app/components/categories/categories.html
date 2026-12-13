@@ -13,12 +13,14 @@
     <form (ngSubmit)="addCategory()">
       <input type="text"
              placeholder="Category name"
+             aria-label="Category name"
              [value]="categoryName()"
              (input)="categoryName.set($any($event.target).value)"
              required />
 
       <input type="text"
              placeholder="Description"
+             aria-label="Category description"
              [value]="description()"
              (input)="description.set($any($event.target).value)" />
 
@@ -37,12 +39,15 @@
 
   <!-- Error Message -->
   @if (errorMessage()) {
-  <p class="error">{{ errorMessage() }}</p>
+  <div class="error" role="alert">
+    <span>{{ errorMessage() }}</span>
+    <button type="button" (click)="loadCategories()">Retry</button>
+  </div>
   }
 
   <!-- Success Message -->
   @if (successMessage()) {
-  <p class="success">{{ successMessage() }}</p>
+  <p class="success" role="status">{{ successMessage() }}</p>
   }
 
   <!-- Existing Categories -->
@@ -50,7 +55,7 @@
     <h2>Existing Categories</h2>
 
     @if (loading()) {
-    <p>Loading categories...</p>
+    <p role="status">Loading categories...</p>
     } @else {
     @if (categories().length > 0) {
     <ul>

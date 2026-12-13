@@ -1,6 +1,7 @@
 import { Injectable } from '@angular/core';
 import { HttpClient } from '@angular/common/http';
 import { Observable } from 'rxjs';
+import { API_BASE_URL } from '../config/api.config';
 
 export interface InventoryProduct {
   productId: number;
@@ -24,7 +25,7 @@ export interface Inventory {
 })
 export class InventoryService {
 
-  private apiUrl = 'http://localhost:5126/api/Inventory';
+  private apiUrl = `${API_BASE_URL}/Inventory`;
 
   constructor(private http: HttpClient) { }
 

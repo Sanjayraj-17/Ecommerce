@@ -1,7 +1,9 @@
 
 import { Component, OnInit, ChangeDetectorRef } from '@angular/core';
 import { CommonModule } from '@angular/common';
+import { finalize } from 'rxjs';
 import { OrderService, Order } from '../../services/order';
+import { getFriendlyErrorMessage } from '../../utils/http-error';
 
 @Component({
   selector: 'app-orders',
@@ -29,26 +31,21 @@ export class Orders implements OnInit {
     this.isLoading = true;
     this.errorMessage = '';
 
-    this.orderService.getMyOrders().subscribe({
-
+    this.orderService.getMyOrders().pipe(
+      finalize(() => {
+        this.isLoading = false;
+        this.cdr.markForCheck();
+      })
+    ).subscribe({
       next: (response: Order[]) => {
         this.orders = response;
-        this.isLoading = false;
-
-        this.cdr.markForCheck();
       },
-
       error: (error) => {
-        console.error('Error loading orders:', error);
-
-        this.errorMessage =
-          error.error?.message || 'Unable to load your orders. Please try again.';
-
-        this.isLoading = false;
-
-        this.cdr.markForCheck();
+        this.errorMessage = getFriendlyErrorMessage(
+          error,
+          'Unable to load your orders. Please try again.'
+        );
       }
-
     });
   }
 }

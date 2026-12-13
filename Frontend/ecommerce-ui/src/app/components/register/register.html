@@ -7,13 +7,13 @@
     <p>Join ShopEase and start shopping!</p>
 
     @if (errorMessage) {
-    <div class="error-message">
+    <div class="error-message" role="alert">
       {{ errorMessage }}
     </div>
     }
 
     @if (successMessage) {
-    <div class="success-message">
+    <div class="success-message" role="status">
       {{ successMessage }}
     </div>
     }
@@ -22,9 +22,10 @@
 
       <!-- Full Name -->
       <div class="form-group">
-        <label>Full Name</label>
+        <label for="registerFullName">Full Name</label>
 
-        <input type="text"
+        <input id="registerFullName"
+               type="text"
                formControlName="fullName"
                placeholder="Enter your full name" />
 
@@ -46,9 +47,10 @@
 
       <!-- Email -->
       <div class="form-group">
-        <label>Email Address</label>
+        <label for="registerEmail">Email Address</label>
 
-        <input type="email"
+        <input id="registerEmail"
+               type="email"
                formControlName="email"
                placeholder="Enter your email" />
 
@@ -65,9 +67,10 @@
 
       <!-- Password -->
       <div class="form-group">
-        <label>Password</label>
+        <label for="registerPassword">Password</label>
 
-        <input type="password"
+        <input id="registerPassword"
+               type="password"
                formControlName="password"
                placeholder="Create a password" />
 

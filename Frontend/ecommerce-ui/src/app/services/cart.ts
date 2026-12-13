@@ -2,6 +2,7 @@
 import { Injectable } from '@angular/core';
 import { HttpClient } from '@angular/common/http';
 import { Observable, BehaviorSubject, tap } from 'rxjs';
+import { API_BASE_URL } from '../config/api.config';
 
 export interface CartItem {
   cartItemId: number;
@@ -35,7 +36,7 @@ export interface UpdateCartItemRequest {
 })
 export class CartService {
 
-  private apiUrl = 'http://localhost:5126/api/Cart';
+  private apiUrl = `${API_BASE_URL}/Cart`;
 
   // Stores the latest cart item count
   private cartCountSubject = new BehaviorSubject<number>(0);

@@ -1,9 +1,11 @@
 
 import { HttpErrorResponse } from '@angular/common/http';
-import { Component, OnInit, signal } from '@angular/core';
-import { finalize } from 'rxjs';
+import { Component, OnDestroy, OnInit, computed, inject, signal } from '@angular/core';
+import { ActivatedRoute, Router } from '@angular/router';
+import { Subscription, finalize } from 'rxjs';
 import { Product, ProductService } from '../../services/product';
 import { CartService } from '../../services/cart';
+import { getFriendlyErrorMessage } from '../../utils/http-error';
 
 @Component({
   selector: 'app-products',
@@ -11,10 +13,30 @@ import { CartService } from '../../services/cart';
   templateUrl: './products.html',
   styleUrl: './products.scss'
 })
-export class Products implements OnInit {
-  readonly products = signal<Product[]>([]);
+export class Products implements OnInit, OnDestroy {
+  private readonly route = inject(ActivatedRoute, { optional: true });
+  private readonly router = inject(Router, { optional: true });
+  private querySubscription?: Subscription;
+
+  readonly allProducts = signal<Product[]>([]);
+  readonly searchQuery = signal('');
+  readonly products = computed(() => {
+    const query = this.searchQuery().trim().toLowerCase();
+    const list = this.allProducts();
+    if (!query) {
+      return list;
+    }
+    return list.filter(product =>
+      product.productName.toLowerCase().includes(query) ||
+      (product.description ?? '').toLowerCase().includes(query)
+    );
+  });
+
   readonly loading = signal(false);
   readonly errorMessage = signal('');
+  readonly actionMessage = signal('');
+  readonly actionError = signal('');
+  readonly addingProductId = signal<number | null>(null);
   readonly failedImageIds = signal<Set<number>>(new Set());
 
   constructor(
@@ -23,6 +45,12 @@ export class Products implements OnInit {
   ) { }
 
   ngOnInit(): void {
+    if (this.route?.queryParams) {
+      this.querySubscription = this.route.queryParams.subscribe(params => {
+        this.searchQuery.set(String(params['q'] ?? ''));
+      });
+    }
+
     this.loadProducts();
   }
 
@@ -34,7 +62,7 @@ export class Products implements OnInit {
     this.productService.getProducts().pipe(
       finalize(() => this.loading.set(false)),
     ).subscribe({
-      next: (data) => this.products.set(data.filter(product => product.isActive)),
+      next: (data) => this.allProducts.set(data.filter(product => product.isActive)),
       error: (error: HttpErrorResponse) => {
         this.errorMessage.set(error.status === 0
           ? 'Unable to reach the products API. Check the API connection and CORS configuration, then retry.'
@@ -42,6 +70,11 @@ export class Products implements OnInit {
       }
     });
 
+  }
+
+  clearSearch(): void {
+    this.searchQuery.set('');
+    this.router?.navigate(['/products']);
   }
 
   hasValidImage(product: Product): boolean {
@@ -68,22 +101,32 @@ export class Products implements OnInit {
       return next;
     });
   }
+
   addToCart(product: Product): void {
-    if (!product.productId) {
+    if (!product.productId || this.addingProductId() !== null) {
       return;
     }
+
+    this.actionMessage.set('');
+    this.actionError.set('');
+    this.addingProductId.set(product.productId);
 
     this.cartService.addToCart({
       productId: product.productId,
       quantity: 1
-    }).subscribe({
+    }).pipe(
+      finalize(() => this.addingProductId.set(null))
+    ).subscribe({
       next: () => {
-        alert(`${product.productName} added to cart successfully!`);
+        this.actionMessage.set(`${product.productName} added to cart successfully!`);
       },
       error: (error) => {
-        console.error('Error adding product to cart:', error);
-        alert(error.error?.message || 'Unable to add product to cart.');
+        this.actionError.set(getFriendlyErrorMessage(error, 'Unable to add product to cart.'));
       }
     });
+  }
+
+  ngOnDestroy(): void {
+    this.querySubscription?.unsubscribe();
   }
 }

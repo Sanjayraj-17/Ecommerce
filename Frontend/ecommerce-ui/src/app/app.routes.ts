@@ -1,99 +1,72 @@
-
 import { Routes } from '@angular/router';
-
 import { Home } from './components/home/home';
-import { Products } from './components/products/products';
-import { Categories } from './components/categories/categories';
-import { Login } from './components/login/login';
-import { Register } from './components/register/register';
-import { CartComponent } from './components/cart/cart';
-import { Checkout } from './components/checkout/checkout';
-import { Orders } from './components/orders/orders';
-
 import { authGuard } from './guards/auth-guard';
 import { roleGuard } from './guards/role-guard';
-import { AdminDashboard } from './components/admin-dashboard/admin-dashboard';
-import { AdminInventory } from './components/admin-inventory/admin-inventory';
-import { AdminProducts } from './components/admin-products/admin-products';
 
 export const routes: Routes = [
-
   {
     path: '',
     component: Home
   },
-
   {
     path: 'products',
-    component: Products
+    loadComponent: () => import('./components/products/products').then(m => m.Products)
   },
-
   {
     path: 'categories',
-    component: Categories,
+    loadComponent: () => import('./components/categories/categories').then(m => m.Categories),
     canActivate: [authGuard]
   },
-
   {
     path: 'admin',
-    component: AdminDashboard,
+    loadComponent: () => import('./components/admin-dashboard/admin-dashboard').then(m => m.AdminDashboard),
     canActivate: [roleGuard],
     data: { role: 'Admin' }
   },
-
   {
     path: 'admin/inventory',
-    component: AdminInventory,
+    loadComponent: () => import('./components/admin-inventory/admin-inventory').then(m => m.AdminInventory),
     canActivate: [roleGuard],
     data: { role: 'Admin' }
   },
-
   {
     path: 'admin/products',
-    component: AdminProducts,
+    loadComponent: () => import('./components/admin-products/admin-products').then(m => m.AdminProducts),
     canActivate: [roleGuard],
     data: { role: 'Admin' }
   },
-
   {
     path: 'customer',
     component: Home,
     canActivate: [roleGuard],
     data: { role: 'Customer' }
   },
-
   {
     path: 'login',
-    component: Login
+    loadComponent: () => import('./components/login/login').then(m => m.Login)
   },
-
   {
     path: 'register',
-    component: Register
+    loadComponent: () => import('./components/register/register').then(m => m.Register)
   },
-
   {
     path: 'cart',
-    component: CartComponent,
+    loadComponent: () => import('./components/cart/cart').then(m => m.CartComponent),
     canActivate: [authGuard]
   },
-
   {
     path: 'checkout',
-    component: Checkout,
+    loadComponent: () => import('./components/checkout/checkout').then(m => m.Checkout),
     canActivate: [authGuard]
   },
-
   {
     path: 'orders',
-    component: Orders,
+    loadComponent: () => import('./components/orders/orders').then(m => m.Orders),
     canActivate: [authGuard]
   },
   // Always keep wildcard route last
   {
     path: '**',
     redirectTo: ''
-  },
-
-
+  }
 ];

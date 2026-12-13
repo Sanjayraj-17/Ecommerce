@@ -3,8 +3,10 @@ import { Component } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { Router } from '@angular/router';
+import { finalize } from 'rxjs';
 import { OrderService, CreateOrderRequest } from '../../services/order';
 import { CartService } from '../../services/cart';
+import { getFriendlyErrorMessage } from '../../utils/http-error';
 
 @Component({
   selector: 'app-checkout',
@@ -28,6 +30,9 @@ export class Checkout {
   ) { }
 
   placeOrder(): void {
+    if (this.isLoading) {
+      return;
+    }
 
     if (!this.shippingAddress.trim()) {
       this.errorMessage = 'Please enter your shipping address.';
@@ -47,26 +52,22 @@ export class Checkout {
     this.isLoading = true;
     this.errorMessage = '';
 
-    this.orderService.createOrder(orderData).subscribe({
-
-      next: (response) => {
+    this.orderService.createOrder(orderData).pipe(
+      finalize(() => {
         this.isLoading = false;
-
+      })
+    ).subscribe({
+      next: () => {
         // Reset the cart counter in the header
         this.cartService.resetCartCount();
-
-        alert(`Order placed successfully! Order ID: ${response.orderId}`);
-
         this.router.navigate(['/orders']);
       },
-
       error: (error) => {
-        this.isLoading = false;
-
-        this.errorMessage =
-          error.error?.message || 'Unable to place your order. Please try again.';
+        this.errorMessage = getFriendlyErrorMessage(
+          error,
+          'Unable to place your order. Please try again.'
+        );
       }
-
     });
   }
 }

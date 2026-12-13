@@ -7,7 +7,9 @@ import {
   ReactiveFormsModule
 } from '@angular/forms';
 import { Router, RouterLink, ActivatedRoute } from '@angular/router';
+import { finalize } from 'rxjs';
 import { Auth } from '../../services/auth';
+import { getFriendlyErrorMessage } from '../../utils/http-error';
 
 @Component({
   selector: 'app-login',
@@ -38,6 +40,9 @@ export class Login {
   }
 
   onSubmit(): void {
+    if (this.isLoading) {
+      return;
+    }
 
     if (this.loginForm.invalid) {
       this.loginForm.markAllAsTouched();
@@ -48,10 +53,12 @@ export class Login {
     this.successMessage = '';
     this.isLoading = true;
 
-    this.auth.login(this.loginForm.value).subscribe({
-
-      next: (response) => {
+    this.auth.login(this.loginForm.value).pipe(
+      finalize(() => {
         this.isLoading = false;
+      })
+    ).subscribe({
+      next: (response) => {
         this.successMessage = `Welcome ${response.fullName}!`;
 
         // Get the originally requested page
@@ -63,19 +70,17 @@ export class Login {
         // Redirect to requested page, Admin Dashboard for Admin, or Home
         this.router.navigateByUrl(returnUrl || (isAdmin ? '/admin' : '/'));
       },
-
       error: (error) => {
-        this.isLoading = false;
-
         if (error.status === 401) {
           this.errorMessage = 'Invalid email or password.';
         } else {
-          this.errorMessage = 'Login failed. Please try again.';
+          this.errorMessage = getFriendlyErrorMessage(
+            error,
+            'Login failed. Please try again.'
+          );
         }
       }
-
     });
-
   }
 
 }

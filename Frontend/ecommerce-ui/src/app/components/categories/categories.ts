@@ -5,6 +5,7 @@ import { FormsModule } from '@angular/forms';
 import { Subscription, finalize } from 'rxjs';
 import { Auth } from '../../services/auth';
 import { Category, CategoryService } from '../../services/category';
+import { getFriendlyErrorMessage } from '../../utils/http-error';
 
 @Component({
   selector: 'app-categories',
@@ -87,9 +88,7 @@ export class Categories implements OnInit, OnDestroy {
 
       error: (error: HttpErrorResponse) => {
         this.errorMessage.set(
-          error.status === 0
-            ? 'Unable to reach the Categories API. Check the API connection and CORS configuration.'
-            : `Unable to load categories (HTTP ${error.status}).`
+          getFriendlyErrorMessage(error, 'Unable to load categories.')
         );
       }
     });
@@ -97,7 +96,7 @@ export class Categories implements OnInit, OnDestroy {
 
   // Add a new category or update an existing one
   addCategory(): void {
-    if (!this.isAdmin()) {
+    if (!this.isAdmin() || this.loading()) {
       return;
     }
 
@@ -168,7 +167,7 @@ export class Categories implements OnInit, OnDestroy {
 
   // Delete a category
   deleteCategory(id: number): void {
-    if (!this.isAdmin()) {
+    if (!this.isAdmin() || this.loading()) {
       return;
     }
 

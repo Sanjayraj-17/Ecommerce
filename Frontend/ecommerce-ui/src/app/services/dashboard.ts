@@ -2,6 +2,7 @@
 import { Injectable } from '@angular/core';
 import { HttpClient } from '@angular/common/http';
 import { Observable } from 'rxjs';
+import { API_BASE_URL } from '../config/api.config';
 
 export interface DashboardSummary {
   totalProducts: number;
@@ -23,7 +24,7 @@ export interface SalesStatistics {
 })
 export class DashboardService {
 
-  private apiUrl = 'http://localhost:5126/api/Dashboard';
+  private apiUrl = `${API_BASE_URL}/Dashboard`;
 
   constructor(private http: HttpClient) { }
 

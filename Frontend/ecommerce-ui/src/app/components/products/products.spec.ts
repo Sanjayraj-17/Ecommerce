@@ -181,4 +181,33 @@ describe('Products', () => {
     expect(updatedImg).toBeTruthy();
     expect(updatedImg.getAttribute('src')).toBe('https://example.com/mouse-v2.jpg');
   });
+
+  // Test 7: Search filtering and Add to Cart feedback
+  it('should filter products by searchQuery and handle Add to Cart safely', () => {
+    const secondProduct: Product = {
+      ...product,
+      productId: 2,
+      productName: 'Mechanical Keyboard',
+      description: 'Tactile keyboard'
+    };
+
+    httpTestingController.expectOne(apiUrl).flush([product, secondProduct]);
+    fixture.detectChanges();
+
+    component.searchQuery.set('keyboard');
+    fixture.detectChanges();
+    expect(component.products().length).toBe(1);
+    expect(component.products()[0].productName).toBe('Mechanical Keyboard');
+
+    component.addToCart(secondProduct);
+    expect(component.addingProductId()).toBe(2);
+
+    const addReq = httpTestingController.expectOne('http://localhost:5126/api/Cart/items');
+    expect(addReq.request.method).toBe('POST');
+    addReq.flush({ cartId: 1, userId: 1, items: [], totalAmount: 599, totalItems: 1 });
+    fixture.detectChanges();
+
+    expect(component.addingProductId()).toBeNull();
+    expect(component.actionMessage()).toContain('Mechanical Keyboard added to cart');
+  });
 });

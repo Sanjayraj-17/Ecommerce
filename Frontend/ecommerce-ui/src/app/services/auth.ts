@@ -2,6 +2,7 @@
 import { Injectable } from '@angular/core';
 import { HttpClient } from '@angular/common/http';
 import { BehaviorSubject, Observable, tap } from 'rxjs';
+import { API_BASE_URL } from '../config/api.config';
 
 export interface LoginRequest {
   email: string;
@@ -28,7 +29,7 @@ export interface AuthResponse {
 })
 export class Auth {
 
-  private apiUrl = 'http://localhost:5126/api/Auth';
+  private apiUrl = `${API_BASE_URL}/Auth`;
   private isLoggedInSubject = new BehaviorSubject<boolean>(false);
   private userRoleSubject = new BehaviorSubject<string | null>(null);
   readonly isLoggedIn$ = this.isLoggedInSubject.asObservable();

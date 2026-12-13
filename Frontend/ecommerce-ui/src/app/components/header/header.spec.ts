@@ -4,7 +4,7 @@ import {
   provideHttpClientTesting
 } from '@angular/common/http/testing';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
-import { provideRouter } from '@angular/router';
+import { provideRouter, Router } from '@angular/router';
 import { vi } from 'vitest';
 import { authInterceptor } from '../../interceptors/auth.interceptor';
 import { Auth } from '../../services/auth';
@@ -109,5 +109,20 @@ describe('Header', () => {
     expect(component.cartCount).toBe(0);
     expect(localStorage.getItem('authToken')).toBeNull();
     consoleSpy.mockRestore();
+  });
+
+  it('navigates to /products with search query when submitting search', async () => {
+    fixture = TestBed.createComponent(Header);
+    component = fixture.componentInstance;
+    const router = TestBed.inject(Router);
+    const navigateSpy = vi.spyOn(router, 'navigate').mockResolvedValue(true);
+    await fixture.whenStable();
+
+    component.searchQuery = '  laptop  ';
+    component.onSearch();
+
+    expect(navigateSpy).toHaveBeenCalledWith(['/products'], {
+      queryParams: { q: 'laptop' }
+    });
   });
 });

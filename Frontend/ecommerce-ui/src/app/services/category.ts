@@ -2,6 +2,7 @@
 import { Injectable } from '@angular/core';
 import { HttpClient } from '@angular/common/http';
 import { Observable } from 'rxjs';
+import { API_BASE_URL } from '../config/api.config';
 
 // Category model
 export interface Category {
@@ -15,7 +16,7 @@ export interface Category {
 })
 export class CategoryService {
 
-  private apiUrl = 'http://localhost:5126/api/Categories';
+  private apiUrl = `${API_BASE_URL}/Categories`;
 
   constructor(private http: HttpClient) { }
 

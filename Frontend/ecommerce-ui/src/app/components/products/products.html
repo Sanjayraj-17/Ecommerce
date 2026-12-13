@@ -15,6 +15,27 @@
     </div>
   </div>
 
+  <!-- Action Feedback -->
+  @if (actionMessage()) {
+  <div class="status-message success" role="status">
+    <p>{{ actionMessage() }}</p>
+  </div>
+  }
+
+  @if (actionError()) {
+  <div class="status-message error" role="alert">
+    <p>{{ actionError() }}</p>
+  </div>
+  }
+
+  <!-- Search Filter Banner -->
+  @if (searchQuery().trim()) {
+  <div class="search-banner">
+    <span>Showing results for "{{ searchQuery().trim() }}"</span>
+    <button type="button" (click)="clearSearch()">Clear Search</button>
+  </div>
+  }
+
   <!-- Loading State -->
   @if (loading()) {
   <div class="status-message" role="status">
@@ -36,7 +57,12 @@
   @else if (products().length === 0) {
   <div class="status-message empty">
     <h2>No Products Available</h2>
+    @if (searchQuery().trim()) {
+    <p>No products matched "{{ searchQuery().trim() }}".</p>
+    <button type="button" (click)="clearSearch()">Show All Products</button>
+    } @else {
     <p>New products will appear here soon.</p>
+    }
   </div>
   }
 
@@ -51,6 +77,8 @@
       <div class="product-image">
         @if (hasValidImage(product)) {
         <img class="product-photo"
+             loading="lazy"
+             decoding="async"
              [src]="product.imageUrl!.trim()"
              [alt]="product.productName"
              (error)="onImageError(product)" />
@@ -96,13 +124,17 @@
         <button class="add-to-cart-btn"
                 type="button"
                 (click)="addToCart(product)"
-                [disabled]="(product.inventory?.availableStock ?? 0) <= 0">
+                [disabled]="(product.inventory?.availableStock ?? 0) <= 0 || addingProductId() === product.productId">
 
-          {{
- (product.inventory?.availableStock ?? 0) > 0
-                  ? 'Add to Cart'
-                  : 'Out of Stock'
-          }}
+          @if (addingProductId() === product.productId) {
+            Adding...
+          } @else {
+            {{
+              (product.inventory?.availableStock ?? 0) > 0
+                ? 'Add to Cart'
+                : 'Out of Stock'
+            }}
+          }
 
         </button>
 

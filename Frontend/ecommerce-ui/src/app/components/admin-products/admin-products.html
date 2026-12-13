@@ -168,6 +168,8 @@
                 <td>
                   @if (hasValidImage(product)) {
                     <img class="product-thumb"
+                         loading="lazy"
+                         decoding="async"
                          [src]="product.imageUrl!.trim()"
                          [alt]="product.productName"
                          (error)="onImageError(product)" />

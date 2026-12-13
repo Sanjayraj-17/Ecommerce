@@ -7,7 +7,9 @@ import {
   ReactiveFormsModule
 } from '@angular/forms';
 import { Router, RouterLink } from '@angular/router';
+import { finalize } from 'rxjs';
 import { Auth } from '../../services/auth';
+import { getFriendlyErrorMessage } from '../../utils/http-error';
 
 @Component({
   selector: 'app-register',
@@ -52,6 +54,9 @@ export class Register {
   }
 
   onSubmit(): void {
+    if (this.isLoading) {
+      return;
+    }
 
     if (this.registerForm.invalid) {
       this.registerForm.markAllAsTouched();
@@ -62,30 +67,30 @@ export class Register {
     this.successMessage = '';
     this.isLoading = true;
 
-    this.auth.register(this.registerForm.value).subscribe({
-
-      next: (response) => {
+    this.auth.register(this.registerForm.value).pipe(
+      finalize(() => {
         this.isLoading = false;
+      })
+    ).subscribe({
+      next: (response) => {
         this.successMessage = `Welcome to ShopEase, ${response.fullName}!`;
 
         // Registration automatically logs in the new customer.
         this.router.navigate(['/']);
       },
-
       error: (error) => {
-        this.isLoading = false;
-
         if (error.status === 409) {
           this.errorMessage = 'This email is already registered.';
         } else if (error.status === 400) {
           this.errorMessage = 'Invalid registration details. Please check your information.';
         } else {
-          this.errorMessage = 'Registration failed. Please try again.';
+          this.errorMessage = getFriendlyErrorMessage(
+            error,
+            'Registration failed. Please try again.'
+          );
         }
       }
-
     });
-
   }
 
 }
